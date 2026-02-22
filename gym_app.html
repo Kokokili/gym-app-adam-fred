@@ -1,0 +1,873 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <title>Suivi Entraînement — Adam & Fred</title>
+  <style>
+    :root { --bg:#0b0d10; --card:#12161c; --muted:#9aa6b2; --txt:#e8edf2; --accent:#4aa3ff; --ok:#22c55e; --warn:#f59e0b; }
+    body{margin:0;font-family:-apple-system,BlinkMacSystemFont,Segoe UI,Roboto,Inter,Arial,sans-serif;background:var(--bg);color:var(--txt);}
+    header{padding:16px 16px 8px; position:sticky; top:0; background:linear-gradient(180deg, rgba(11,13,16,.95), rgba(11,13,16,.75)); backdrop-filter: blur(8px); z-index:5;}
+    h1{font-size:18px;margin:0 0 8px;}
+    .row{display:flex;gap:8px;flex-wrap:wrap; align-items:center}
+    select, button, input{background:var(--card); color:var(--txt); border:1px solid #1f2630; border-radius:10px; padding:10px 12px; font-size:14px;}
+    button{cursor:pointer}
+    button.primary{background:var(--accent); border-color:transparent; color:#06101a; font-weight:900;}
+    button.good{background:rgba(34,197,94,.16); border-color:rgba(34,197,94,.35); color:var(--txt); font-weight:800;}
+    button.warn{background:rgba(245,158,11,.14); border-color:rgba(245,158,11,.25); color:var(--txt); font-weight:800;}
+    button.ghost{background:transparent}
+    button.danger{background:rgba(239,68,68,.14); border-color:rgba(239,68,68,.25); color:var(--txt); font-weight:800;}
+    main{padding:12px 16px 190px; max-width:980px; margin:0 auto;}
+    .grid{display:grid; gap:12px;}
+    .card{background:var(--card); border:1px solid #1f2630; border-radius:14px; padding:12px;}
+    .card h2{font-size:15px;margin:0 0 6px;}
+    .muted{color:var(--muted); font-size:12px;}
+    .ex{display:grid; gap:8px; padding:10px; border-radius:12px; border:1px solid #1f2630; background:#0f1319;}
+    .exTop{display:flex; align-items:center; justify-content:space-between; gap:10px;}
+    .exName{font-weight:900; font-size:14px;}
+    .chk{display:flex; align-items:center; gap:10px;}
+    .chk input{width:18px; height:18px;}
+    .inputs{display:grid; grid-template-columns: repeat(4, 1fr); gap:8px;}
+    .inputs input{width:100%; box-sizing:border-box;}
+    .pill{font-size:12px; padding:4px 8px; border-radius:999px; border:1px solid #243040; color:var(--muted);}
+    .done{border-color:rgba(34,197,94,.35); background:rgba(34,197,94,.06);}
+    .footerBar{position:fixed; bottom:0; left:0; right:0; background:rgba(11,13,16,.92); border-top:1px solid #1f2630; padding:10px 16px; display:flex; gap:8px; justify-content:center; flex-wrap:wrap; z-index:6;}
+    .small{font-size:12px}
+    .split{display:flex; justify-content:space-between; gap:10px; align-items:center;}
+    .history{display:grid; gap:8px; margin-top:10px;}
+    .histItem{display:flex; justify-content:space-between; gap:10px; padding:8px 10px; border:1px solid #1f2630; border-radius:12px; background:#0f1319;}
+    .right{text-align:right}
+    .tag{font-size:11px; padding:3px 8px; border-radius:999px; background:#0c1824; border:1px solid #1f2630; color:var(--muted);}
+    .ok{color:var(--ok)} .warnTxt{color:var(--warn)}
+    /* Timer */
+    .timerBox{display:grid; gap:10px; margin-top:10px;}
+    .timerDisplay{font-variant-numeric: tabular-nums; font-size:36px; font-weight:1000; letter-spacing:1px;}
+    .timerRow{display:flex; gap:8px; flex-wrap:wrap; align-items:center}
+    .timerRow input{width:140px}
+    .mini{font-size:11px;color:var(--muted)}
+    .exActions{display:flex; gap:8px; flex-wrap:wrap}
+
+    /* Image modal */
+    .modal{position:fixed; inset:0; background:rgba(0,0,0,.7); display:none; align-items:center; justify-content:center; z-index:999;}
+    .modal.open{display:flex;}
+    .modalCard{width:min(940px, 94vw); background:var(--card); border:1px solid #1f2630; border-radius:16px; overflow:hidden;}
+    .modalHead{display:flex; justify-content:space-between; align-items:center; gap:10px; padding:10px 12px; border-bottom:1px solid #1f2630;}
+    .modalTitle{font-weight:900}
+    .modalBody{padding:0; background:#0b0d10;}
+    .modalBody img{width:100%; height:auto; display:block; background:#0b0d10;}
+    .modalFoot{display:flex; justify-content:space-between; gap:10px; padding:10px 12px; border-top:1px solid #1f2630; flex-wrap:wrap; align-items:center;}
+    .file{display:inline-flex; gap:8px; align-items:center; flex-wrap:wrap}
+    input[type="file"]{padding:8px 10px;}
+  </style>
+</head>
+
+<body>
+<header>
+  <h1>Suivi d’entraînement — Adam & Fred</h1>
+  <div class="row">
+    <select id="userSel"></select>
+    <select id="daySel"></select>
+    <button class="ghost" id="resetChecks">Réinitialiser les coches</button>
+  </div>
+  <div class="muted" id="subline"></div>
+</header>
+
+<main>
+  <div class="grid">
+
+    <div class="card">
+      <div class="split">
+        <div>
+          <h2>Timer de repos</h2>
+          <div class="muted">Default 90s. Auto 120s composés, 180s squat/deadlift. Auto-start au check.</div>
+        </div>
+        <div class="pill" id="timerState">Prêt</div>
+      </div>
+
+      <div class="timerBox">
+        <div class="timerDisplay" id="timerDisplay">01:30</div>
+
+        <div class="timerRow">
+          <button class="good" id="startPause">▶︎ Démarrer</button>
+          <button id="resetTimer">↺ Reset</button>
+          <button id="soundUnlock">🔊 Activer son</button>
+          <span class="muted small" id="soundStatus">Son: non activé</span>
+        </div>
+
+        <div class="timerRow">
+          <button id="p90" class="warn">90s</button>
+          <button id="p120">120s</button>
+          <button id="p180">180s</button>
+          <input id="customSec" inputmode="numeric" placeholder="Custom (sec)" />
+          <button id="setCustom">Définir</button>
+        </div>
+
+        <div class="mini" id="timerHint">Astuce: coche un exercice → timer démarre automatiquement (repos recommandé).</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="split">
+        <div>
+          <h2>Session du jour</h2>
+          <div class="muted">Tout se sauvegarde automatiquement. “Enregistrer” = snapshot dans l’historique.</div>
+        </div>
+        <div class="pill" id="progressPill">0% complété</div>
+      </div>
+
+      <div id="exList" class="history" style="margin-top:12px;"></div>
+
+      <div style="margin-top:12px" class="row">
+        <button class="primary" id="saveSession">Enregistrer la session</button>
+        <button id="exportData">Exporter</button>
+        <button id="importData">Importer</button>
+        <button id="clearDraft" class="ghost">Effacer brouillon (jour)</button>
+      </div>
+      <div class="muted small" style="margin-top:8px">
+        Auto-save : si tu fermes l’app, tu retrouves tout. Export = backup (DB + brouillons + photos).
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Historique & progression</h2>
+      <div class="muted">Dernières entrées par exercice (utilisateur sélectionné).</div>
+      <div id="hist"></div>
+    </div>
+
+  </div>
+</main>
+
+<div class="footerBar">
+  <button id="addUser">Ajouter un utilisateur</button>
+  <button id="renameUser">Renommer</button>
+  <button id="clearAll" class="ghost">Effacer toutes les données</button>
+</div>
+
+<!-- Image modal -->
+<div class="modal" id="imgModal" aria-hidden="true">
+  <div class="modalCard">
+    <div class="modalHead">
+      <div class="modalTitle" id="imgTitle">Photo</div>
+      <button id="closeImg" class="ghost">✕ Fermer</button>
+    </div>
+    <div class="modalBody">
+      <img id="imgEl" alt="Démo exercice" />
+    </div>
+    <div class="modalFoot">
+      <div class="file">
+        <span class="muted small">Ajouter/Remplacer la photo (iPhone: Photos/Fichiers):</span>
+        <input id="imgPicker" type="file" accept="image/*" />
+        <button id="removeImg" class="danger">Supprimer la photo</button>
+      </div>
+      <div class="muted small" id="imgNote">Les photos sont sauvegardées localement sur l’appareil.</div>
+    </div>
+  </div>
+</div>
+
+<script>
+  // =========================
+  // PROGRAMME (Adam & Fred)
+  // =========================
+  const PROGRAM = {
+    "Jour 1 - Push": [
+      { name:"Bench press (barre ou haltères)", sets:"4", reps:"6-8" },
+      { name:"Shoulder press (haltères)", sets:"3", reps:"8-10" },
+      { name:"Incline press", sets:"3", reps:"8-12" },
+      { name:"Élévations latérales", sets:"3", reps:"12-15" },
+      { name:"Triceps pushdown", sets:"3", reps:"10-12" },
+      { name:"Dips (assistés/poids du corps)", sets:"3", reps:"max" }
+    ],
+    "Jour 2 - Jambes (Quads)": [
+      { name:"Squat", sets:"4", reps:"6-8" },
+      { name:"Fentes marchées", sets:"3", reps:"10 / jambe" },
+      { name:"Leg press", sets:"3", reps:"10-12" },
+      { name:"Leg extension", sets:"3", reps:"12-15" },
+      { name:"Mollets debout", sets:"4", reps:"12-15" }
+    ],
+    "Jour 3 - Pull + Deadlift": [
+      { name:"Deadlift conventionnel", sets:"4", reps:"5" },
+      { name:"Pull-ups / Lat pulldown", sets:"3", reps:"6-10" },
+      { name:"Seated cable row", sets:"3", reps:"8-12" },
+      { name:"Curl barre", sets:"3", reps:"10-12" },
+      { name:"Curl incliné", sets:"3", reps:"12" },
+      { name:"Mollets debout", sets:"4", reps:"12-15" }
+    ],
+    "Jour 4 - Cardio": [
+      { name:"Circuit (Sprint / Sled / Ropes / Rameur) OU Incline walk", sets:"-", reps:"45-60 min" }
+    ],
+    "Jour 5 - Jambes (Ischios/Fessiers)": [
+      { name:"Hip thrust", sets:"4", reps:"8-10" },
+      { name:"Leg curl couché", sets:"3", reps:"10-12" },
+      { name:"Bulgarian split squat", sets:"3", reps:"8-10 / jambe" },
+      { name:"Reverse lunges (Smith ou haltères)", sets:"3", reps:"10 / jambe" },
+      { name:"Abduction machine (optionnel)", sets:"3", reps:"15" }
+    ],
+    "Jour 6 - Haut (Hypertrophie)": [
+      { name:"Chest fly câble", sets:"3", reps:"12" },
+      { name:"Lat pulldown large", sets:"3", reps:"10" },
+      { name:"Élévations latérales", sets:"3", reps:"15" },
+      { name:"Row machine", sets:"3", reps:"12" },
+      { name:"Curl marteau", sets:"3", reps:"12" },
+      { name:"Triceps extension", sets:"3", reps:"12" }
+    ],
+  };
+
+  // =========================
+  // REST TIMER (smart)
+  // =========================
+  const DEFAULT_REST = 90;
+  function suggestedRestSeconds(exName){
+    const n = (exName || "").toLowerCase();
+    if(n.includes("deadlift") || n.includes("squat")) return 180;
+    const big = ["bench", "row", "pull", "lat", "hip thrust", "leg press", "fentes", "lunge", "bulgarian"];
+    if(big.some(k => n.includes(k))) return 120;
+    return DEFAULT_REST;
+  }
+
+  // =========================
+  // STORAGE KEYS
+  // =========================
+  const KEY_DB = "gym_app_db_final_v1";
+  const KEY_DRAFT = "gym_app_draft_final_v1";
+  const KEY_IMAGES = "gym_app_images_final_v1"; // stores images as dataURL per exercise (device-local)
+
+  const nowISO = () => new Date().toISOString();
+
+  function loadDB(){
+    const raw = localStorage.getItem(KEY_DB);
+    if(!raw){
+      return { users:[{id:crypto.randomUUID(), name:"Adam"}, {id:crypto.randomUUID(), name:"Fred"}], sessions:[] };
+    }
+    try { return JSON.parse(raw); } catch { return { users:[], sessions:[] }; }
+  }
+  function saveDB(db){ localStorage.setItem(KEY_DB, JSON.stringify(db)); }
+
+  function loadDraft(){
+    const raw = localStorage.getItem(KEY_DRAFT);
+    if(!raw) return {};
+    try { return JSON.parse(raw); } catch { return {}; }
+  }
+  function saveDraft(d){ localStorage.setItem(KEY_DRAFT, JSON.stringify(d)); }
+
+  function loadImages(){
+    const raw = localStorage.getItem(KEY_IMAGES);
+    if(!raw) return {};
+    try { return JSON.parse(raw); } catch { return {}; }
+  }
+  function saveImages(imgs){ localStorage.setItem(KEY_IMAGES, JSON.stringify(imgs)); }
+
+  // Draft schema:
+  // draft[userId][day][exName] = { weight,reps,sets,notes,done, updatedAt }
+  let draft = loadDraft();
+  let db = loadDB();
+
+  // Images schema:
+  // images[exName] = { dataUrl: "...", updatedAt: "..." }
+  // NOTE: images are shared across users (same exercise photo for Adam & Fred)
+  let images = loadImages();
+
+  let currentUserId = db.users[0]?.id;
+  let currentDay = Object.keys(PROGRAM)[0];
+  let checkState = {};
+
+  // Timer state
+  let audioUnlocked = false;
+  let timerTotalSec = DEFAULT_REST;
+  let timerRemaining = timerTotalSec;
+  let timerRunning = false;
+  let timerHandle = null;
+  let lastTick = null;
+
+  // =========================
+  // ELEMENTS
+  // =========================
+  const userSel = document.getElementById("userSel");
+  const daySel = document.getElementById("daySel");
+  const exList = document.getElementById("exList");
+  const hist = document.getElementById("hist");
+  const subline = document.getElementById("subline");
+  const progressPill = document.getElementById("progressPill");
+
+  const timerDisplay = document.getElementById("timerDisplay");
+  const timerState = document.getElementById("timerState");
+  const startPauseBtn = document.getElementById("startPause");
+  const resetTimerBtn = document.getElementById("resetTimer");
+  const soundUnlockBtn = document.getElementById("soundUnlock");
+  const soundStatus = document.getElementById("soundStatus");
+  const customSec = document.getElementById("customSec");
+  const timerHint = document.getElementById("timerHint");
+
+  // Image modal elements
+  const imgModal = document.getElementById("imgModal");
+  const imgEl = document.getElementById("imgEl");
+  const imgTitle = document.getElementById("imgTitle");
+  const closeImgBtn = document.getElementById("closeImg");
+  const imgPicker = document.getElementById("imgPicker");
+  const removeImgBtn = document.getElementById("removeImg");
+
+  let currentExerciseForPhoto = null;
+
+  // Placeholder image (SVG)
+  const PLACEHOLDER_SVG = `data:image/svg+xml;charset=UTF-8,` + encodeURIComponent(`
+    <svg xmlns="http://www.w3.org/2000/svg" width="1400" height="800">
+      <rect width="100%" height="100%" fill="#0f1319"/>
+      <text x="50%" y="45%" dominant-baseline="middle" text-anchor="middle"
+            font-family="Arial" font-size="44" fill="#9aa6b2">Aucune photo encore</text>
+      <text x="50%" y="56%" dominant-baseline="middle" text-anchor="middle"
+            font-family="Arial" font-size="26" fill="#9aa6b2">Clique “Choisir une image”</text>
+    </svg>
+  `);
+
+  // Optional: if you prefer file-based images in /images/, you can map them here.
+  // If an exercise has no saved dataUrl, we'll try IMAGE_MAP path, otherwise placeholder.
+  const IMAGE_MAP = {
+    // Example (optional):
+    // "Squat": "images/squat.webp"
+  };
+
+  // =========================
+  // HELPERS
+  // =========================
+  function mmss(sec){
+    sec = Math.max(0, Math.floor(sec));
+    const m = Math.floor(sec/60);
+    const s = sec % 60;
+    return String(m).padStart(2,"0")+":"+String(s).padStart(2,"0");
+  }
+  function getExKey(day, exName){ return `${day}__${exName}`; }
+
+  function ensureDraftPath(){
+    if(!draft[currentUserId]) draft[currentUserId] = {};
+    if(!draft[currentUserId][currentDay]) draft[currentUserId][currentDay] = {};
+  }
+  function setDraftForExercise(exName, patch){
+    ensureDraftPath();
+    const cur = draft[currentUserId][currentDay][exName] || {};
+    draft[currentUserId][currentDay][exName] = { ...cur, ...patch, updatedAt: nowISO() };
+    saveDraft(draft);
+  }
+  function getDraftForExercise(exName){
+    return draft?.[currentUserId]?.[currentDay]?.[exName] || null;
+  }
+  function clearDraftForDay(){
+    if(draft?.[currentUserId]?.[currentDay]){
+      delete draft[currentUserId][currentDay];
+      saveDraft(draft);
+    }
+  }
+
+  function renderSelectors(){
+    userSel.innerHTML = db.users.map(u => `<option value="${u.id}">${u.name}</option>`).join("");
+    userSel.value = currentUserId;
+
+    daySel.innerHTML = Object.keys(PROGRAM).map(d => `<option value="${d}">${d}</option>`).join("");
+    daySel.value = currentDay;
+
+    const u = db.users.find(x=>x.id===currentUserId);
+    subline.textContent = `Utilisateur: ${u?.name ?? ""} • Programme: ${currentDay}`;
+  }
+
+  // =========================
+  // AUDIO (iOS gesture required)
+  // =========================
+  let audioCtx = null;
+  function unlockAudio(){
+    try{
+      if(!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      const o = audioCtx.createOscillator();
+      const g = audioCtx.createGain();
+      o.type = "sine"; o.frequency.value = 880;
+      g.gain.value = 0.0001;
+      o.connect(g); g.connect(audioCtx.destination);
+      o.start(); o.stop(audioCtx.currentTime + 0.05);
+      audioUnlocked = true;
+      soundStatus.textContent = "Son: activé ✅";
+      return true;
+    }catch(e){
+      soundStatus.textContent = "Son: erreur";
+      return false;
+    }
+  }
+  function beep(){
+    if(!audioUnlocked) return;
+    try{
+      if(!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      const o = audioCtx.createOscillator();
+      const g = audioCtx.createGain();
+      o.type = "sine"; o.frequency.value = 880;
+      g.gain.value = 0.15;
+      o.connect(g); g.connect(audioCtx.destination);
+      o.start(); o.stop(audioCtx.currentTime + 0.18);
+    }catch{}
+  }
+  function vibrate(){
+    if(navigator.vibrate) navigator.vibrate([150, 80, 150]);
+  }
+
+  // =========================
+  // TIMER
+  // =========================
+  function setTimer(sec, hintText){
+    timerTotalSec = Math.max(5, Math.min(3600, Math.floor(sec)));
+    timerRemaining = timerTotalSec;
+    if(hintText) timerHint.textContent = hintText;
+    renderTimer();
+  }
+  function renderTimer(){
+    timerDisplay.textContent = mmss(timerRemaining);
+    timerState.textContent = timerRunning ? "En cours" : "Prêt";
+    startPauseBtn.textContent = timerRunning ? "⏸ Pause" : "▶︎ Démarrer";
+  }
+  function startTimer(){
+    if(timerRunning) return;
+    timerRunning = true;
+    lastTick = performance.now();
+    timerHandle = setInterval(tick, 200);
+    renderTimer();
+  }
+  function pauseTimer(){
+    timerRunning = false;
+    if(timerHandle) clearInterval(timerHandle);
+    timerHandle = null;
+    renderTimer();
+  }
+  function resetTimer(){
+    pauseTimer();
+    timerRemaining = timerTotalSec;
+    renderTimer();
+  }
+  function tick(){
+    if(!timerRunning) return;
+    const now = performance.now();
+    const delta = (now - lastTick) / 1000;
+    lastTick = now;
+    timerRemaining -= delta;
+    if(timerRemaining <= 0){
+      timerRemaining = 0;
+      renderTimer();
+      pauseTimer();
+      beep(); beep();
+      vibrate();
+      timerRemaining = timerTotalSec; // auto reset ready for next set
+      renderTimer();
+      return;
+    }
+    renderTimer();
+  }
+  function smartRestStart(exName){
+    const rest = suggestedRestSeconds(exName);
+    setTimer(rest, `Repos recommandé pour “${exName}” : ${rest}s (auto)`);
+    if(!audioUnlocked) unlockAudio();
+    resetTimer();
+    startTimer();
+  }
+
+  // =========================
+  // IMAGES (exercise photos)
+  // =========================
+  function openImageForExercise(exName){
+    currentExerciseForPhoto = exName;
+    imgTitle.textContent = `Photo — ${exName}`;
+
+    const saved = images?.[exName]?.dataUrl;
+    const filePath = IMAGE_MAP[exName];
+
+    imgEl.onerror = () => { imgEl.src = PLACEHOLDER_SVG; };
+    imgEl.src = saved || filePath || PLACEHOLDER_SVG;
+
+    imgPicker.value = "";
+    imgModal.classList.add("open");
+    imgModal.setAttribute("aria-hidden","false");
+  }
+
+  function closeImage(){
+    imgModal.classList.remove("open");
+    imgModal.setAttribute("aria-hidden","true");
+    imgEl.src = "about:blank";
+    currentExerciseForPhoto = null;
+  }
+
+  closeImgBtn.addEventListener("click", closeImage);
+  imgModal.addEventListener("click", (e)=>{ if(e.target === imgModal) closeImage(); });
+
+  imgPicker.addEventListener("change", async (e)=>{
+    const file = e.target.files && e.target.files[0];
+    if(!file || !currentExerciseForPhoto) return;
+
+    // Convert image -> dataURL (then stored locally)
+    const dataUrl = await new Promise((resolve, reject)=>{
+      const r = new FileReader();
+      r.onload = ()=> resolve(r.result);
+      r.onerror = reject;
+      r.readAsDataURL(file);
+    });
+
+    images[currentExerciseForPhoto] = { dataUrl, updatedAt: nowISO() };
+    saveImages(images);
+    imgEl.src = dataUrl;
+  });
+
+  removeImgBtn.addEventListener("click", ()=>{
+    if(!currentExerciseForPhoto) return;
+    const ok = confirm(`Supprimer la photo pour: ${currentExerciseForPhoto} ?`);
+    if(!ok) return;
+    delete images[currentExerciseForPhoto];
+    saveImages(images);
+    imgEl.src = PLACEHOLDER_SVG;
+  });
+
+  // =========================
+  // HISTORY HELPERS
+  // =========================
+  function getLatestForExercise(userId, exName){
+    const sess = db.sessions
+      .filter(s => s.userId===userId)
+      .flatMap(s => s.entries.map(e => ({...e, date:s.date, day:s.day})))
+      .filter(e => e.exName===exName)
+      .sort((a,b)=> (a.date < b.date ? 1 : -1));
+    return sess[0] || null;
+  }
+
+  // =========================
+  // RENDER
+  // =========================
+  function renderProgress(){
+    const items = PROGRAM[currentDay];
+    const total = items.length;
+    let done = 0;
+    items.forEach(ex=>{
+      const key = getExKey(currentDay, ex.name);
+      if(checkState[key]) done++;
+    });
+    progressPill.textContent = `${Math.round((done/total)*100)}% complété`;
+  }
+
+  function renderExercises(){
+    const items = PROGRAM[currentDay];
+    exList.innerHTML = "";
+
+    items.forEach((ex, idx) => {
+      const key = getExKey(currentDay, ex.name);
+
+      const d = getDraftForExercise(ex.name);
+      const latest = getLatestForExercise(currentUserId, ex.name);
+
+      const doneVal = (d?.done ?? false);
+      checkState[key] = doneVal;
+
+      const rest = suggestedRestSeconds(ex.name);
+
+      const wrap = document.createElement("div");
+      wrap.className = "ex" + (doneVal ? " done" : "");
+      wrap.innerHTML = `
+        <div class="exTop">
+          <div>
+            <div class="exName">${idx+1}. ${ex.name}</div>
+            <div class="muted">Cible: ${ex.sets} séries • ${ex.reps} reps • Repos: <span class="tag">${rest}s</span></div>
+          </div>
+          <div class="chk">
+            <label class="muted">Fait</label>
+            <input type="checkbox" ${doneVal ? "checked" : ""} />
+          </div>
+        </div>
+
+        <div class="exActions">
+          <button class="good" data-action="rest">⏱ Start repos (${rest}s)</button>
+          <button class="ghost" data-action="rest90">90s</button>
+          <button class="warn" data-action="photo">📷 Photo</button>
+        </div>
+
+        <div class="inputs">
+          <input inputmode="decimal" placeholder="Poids" data-field="weight" />
+          <input inputmode="numeric" placeholder="Reps" data-field="reps" />
+          <input inputmode="numeric" placeholder="Séries" data-field="sets" />
+          <input placeholder="Notes" data-field="notes" />
+        </div>
+      `;
+
+      const weightEl = wrap.querySelector('input[data-field="weight"]');
+      const repsEl   = wrap.querySelector('input[data-field="reps"]');
+      const setsEl   = wrap.querySelector('input[data-field="sets"]');
+      const notesEl  = wrap.querySelector('input[data-field="notes"]');
+
+      // Prefill priority: draft -> latest -> empty
+      weightEl.value = (d?.weight ?? latest?.weight ?? "");
+      repsEl.value   = (d?.reps   ?? latest?.reps   ?? "");
+      setsEl.value   = (d?.sets   ?? latest?.sets   ?? "");
+      notesEl.value  = (d?.notes  ?? "");
+
+      // Autosave inputs (debounced)
+      let t = null;
+      function autoSave(){
+        if(t) clearTimeout(t);
+        t = setTimeout(()=>{
+          setDraftForExercise(ex.name, {
+            weight: weightEl.value.trim(),
+            reps: repsEl.value.trim(),
+            sets: setsEl.value.trim(),
+            notes: notesEl.value.trim(),
+            done: wrap.querySelector('input[type="checkbox"]').checked
+          });
+        }, 150);
+      }
+      [weightEl, repsEl, setsEl, notesEl].forEach(el=>{
+        el.addEventListener("input", autoSave);
+        el.addEventListener("change", autoSave);
+      });
+
+      // Actions
+      wrap.querySelector('button[data-action="rest"]').addEventListener("click", ()=> smartRestStart(ex.name));
+      wrap.querySelector('button[data-action="rest90"]').addEventListener("click", ()=>{
+        setTimer(90, `Repos manuel: 90s`);
+        if(!audioUnlocked) unlockAudio();
+        resetTimer(); startTimer();
+      });
+      wrap.querySelector('button[data-action="photo"]').addEventListener("click", ()=> openImageForExercise(ex.name));
+
+      // Checkbox: auto-start rest + autosave
+      const checkbox = wrap.querySelector('input[type="checkbox"]');
+      checkbox.addEventListener("change", (e)=>{
+        if(e.target.checked){
+          smartRestStart(ex.name);
+        }
+        autoSave();
+        renderProgress();
+        wrap.className = "ex" + (e.target.checked ? " done" : "");
+      });
+
+      wrap.dataset.exName = ex.name;
+      exList.appendChild(wrap);
+    });
+
+    renderProgress();
+  }
+
+  function renderHistory(){
+    const all = db.sessions
+      .filter(s=>s.userId===currentUserId)
+      .sort((a,b)=> (a.date < b.date ? 1 : -1));
+
+    const map = new Map();
+    for(const s of all){
+      for(const e of s.entries){
+        const arr = map.get(e.exName) || [];
+        if(arr.length < 2) arr.push({ ...e, date:s.date, day:s.day });
+        map.set(e.exName, arr);
+      }
+    }
+
+    const blocks = [];
+    for(const [exName, arr] of map.entries()){
+      const latest = arr[0];
+      const prev = arr[1];
+      const latestW = parseFloat(latest.weight);
+      const prevW = prev ? parseFloat(prev.weight) : NaN;
+
+      let delta = "";
+      if(!Number.isNaN(latestW) && !Number.isNaN(prevW)){
+        const diff = latestW - prevW;
+        if(diff > 0) delta = `<span class="ok">+${diff}</span>`;
+        else if(diff < 0) delta = `<span class="warnTxt">${diff}</span>`;
+        else delta = `<span class="tag">=</span>`;
+      }
+
+      blocks.push(`
+        <div class="histItem">
+          <div>
+            <div style="font-weight:900">${exName}</div>
+            <div class="muted">Dernier: ${new Date(latest.date).toLocaleDateString()} • ${latest.day}</div>
+          </div>
+          <div class="right">
+            <div>${latest.weight || "-"} • ${latest.reps || "-"} reps • ${latest.sets || "-"} séries</div>
+            <div class="muted">vs précédent: ${prev ? (prev.weight || "-") : "—"} ${delta}</div>
+          </div>
+        </div>
+      `);
+    }
+
+    hist.innerHTML = blocks.length
+      ? `<div class="history">${blocks.join("")}</div>`
+      : `<div class="muted" style="margin-top:10px">Aucune session enregistrée pour cet utilisateur.</div>`;
+  }
+
+  // =========================
+  // EVENTS
+  // =========================
+  userSel.addEventListener("change", ()=>{
+    currentUserId = userSel.value;
+    renderSelectors();
+    renderExercises();
+    renderHistory();
+  });
+
+  daySel.addEventListener("change", ()=>{
+    currentDay = daySel.value;
+    renderSelectors();
+    renderExercises();
+  });
+
+  document.getElementById("resetChecks").addEventListener("click", ()=>{
+    // Reset checkboxes for this day (draft)
+    const items = PROGRAM[currentDay];
+    items.forEach(ex=>{
+      setDraftForExercise(ex.name, { done:false });
+    });
+    renderExercises();
+  });
+
+  document.getElementById("clearDraft").addEventListener("click", ()=>{
+    const ok = confirm("Effacer le brouillon auto-save pour ce jour (utilisateur actuel) ?");
+    if(!ok) return;
+    clearDraftForDay();
+    renderExercises();
+  });
+
+  document.getElementById("saveSession").addEventListener("click", ()=>{
+    const entries = [];
+    const blocks = [...exList.querySelectorAll(".ex")];
+
+    blocks.forEach(b=>{
+      const exName = b.dataset.exName;
+      const weight = b.querySelector('input[data-field="weight"]').value.trim();
+      const reps   = b.querySelector('input[data-field="reps"]').value.trim();
+      const sets   = b.querySelector('input[data-field="sets"]').value.trim();
+      const notes  = b.querySelector('input[data-field="notes"]').value.trim();
+      const done   = b.querySelector('input[type="checkbox"]').checked;
+
+      if(done || weight || reps || sets || notes){
+        entries.push({ exName, weight, reps, sets, notes, done });
+      }
+    });
+
+    if(entries.length === 0){
+      alert("Rien à enregistrer. Coche ou entre au moins un exercice.");
+      return;
+    }
+
+    db.sessions.push({
+      id: crypto.randomUUID(),
+      userId: currentUserId,
+      day: currentDay,
+      date: nowISO(),
+      entries
+    });
+    saveDB(db);
+
+    alert("Session enregistrée ✅");
+    renderHistory();
+  });
+
+  document.getElementById("exportData").addEventListener("click", async ()=>{
+    const payload = { db, draft, images };
+    const txt = JSON.stringify(payload, null, 2);
+    try{
+      await navigator.clipboard.writeText(txt);
+      alert("Export copié ✅ (DB + brouillons + photos). Colle dans Notes/Drive.");
+    }catch{
+      prompt("Copie manuellement :", txt);
+    }
+  });
+
+  document.getElementById("importData").addEventListener("click", ()=>{
+    const txt = prompt("Colle ici le JSON exporté :");
+    if(!txt) return;
+    try{
+      const obj = JSON.parse(txt);
+      if(!obj.db || !obj.db.users || !obj.db.sessions) throw new Error("Format invalide (db)");
+      db = obj.db;
+      draft = obj.draft || {};
+      images = obj.images || {};
+      saveDB(db);
+      saveDraft(draft);
+      saveImages(images);
+      currentUserId = db.users[0]?.id;
+      currentDay = Object.keys(PROGRAM)[0];
+      checkState = {};
+      renderSelectors();
+      renderExercises();
+      renderHistory();
+      alert("Import réussi ✅");
+    }catch(e){
+      alert("Import échoué: " + e.message);
+    }
+  });
+
+  document.getElementById("addUser").addEventListener("click", ()=>{
+    const name = prompt("Nom du nouvel utilisateur :");
+    if(!name) return;
+    db.users.push({id:crypto.randomUUID(), name});
+    saveDB(db);
+    currentUserId = db.users[db.users.length-1].id;
+    renderSelectors();
+    renderExercises();
+    renderHistory();
+  });
+
+  document.getElementById("renameUser").addEventListener("click", ()=>{
+    const u = db.users.find(x=>x.id===currentUserId);
+    if(!u) return;
+    const name = prompt("Nouveau nom :", u.name);
+    if(!name) return;
+    u.name = name;
+    saveDB(db);
+    renderSelectors();
+    renderHistory();
+  });
+
+  document.getElementById("clearAll").addEventListener("click", ()=>{
+    const ok = confirm("Effacer TOUTES les données (utilisateurs + sessions + brouillons + photos) ?");
+    if(!ok) return;
+    localStorage.removeItem(KEY_DB);
+    localStorage.removeItem(KEY_DRAFT);
+    localStorage.removeItem(KEY_IMAGES);
+    db = loadDB();
+    draft = loadDraft();
+    images = loadImages();
+    currentUserId = db.users[0]?.id;
+    currentDay = Object.keys(PROGRAM)[0];
+    checkState = {};
+    renderSelectors();
+    renderExercises();
+    renderHistory();
+  });
+
+  // Timer events
+  soundUnlockBtn.addEventListener("click", ()=>{ if(unlockAudio()) beep(); });
+  startPauseBtn.addEventListener("click", ()=>{
+    if(!audioUnlocked) unlockAudio();
+    timerRunning ? pauseTimer() : startTimer();
+  });
+  resetTimerBtn.addEventListener("click", resetTimer);
+
+  document.getElementById("p90").addEventListener("click", ()=>{ setTimer(90, "Preset: 90s"); resetTimer(); });
+  document.getElementById("p120").addEventListener("click", ()=>{ setTimer(120, "Preset: 120s"); resetTimer(); });
+  document.getElementById("p180").addEventListener("click", ()=>{ setTimer(180, "Preset: 180s"); resetTimer(); });
+
+  document.getElementById("setCustom").addEventListener("click", ()=>{
+    const v = parseInt(customSec.value, 10);
+    if(!v || v < 5){ alert("Entre un nombre (min 5 sec)."); return; }
+    setTimer(v, `Custom: ${v}s`);
+    resetTimer();
+    customSec.value = "";
+  });
+
+  // =========================
+  // INIT
+  // =========================
+  if(!db.users.length){
+    db.users = [{id:crypto.randomUUID(), name:"Adam"}];
+    saveDB(db);
+  }
+  currentUserId = db.users[0].id;
+  currentDay = Object.keys(PROGRAM)[0];
+
+  setTimer(DEFAULT_REST, "Default: 90s");
+  renderTimer();
+  renderSelectors();
+  renderExercises();
+  renderHistory();
+</script>
+</body>
+</html>
