@@ -1,0 +1,845 @@
+<!DOCTYPE html>
+<html lang="fr-CA">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<!-- ============================================================
+     ZAM — Zéro Appel Manqué · Sherbrooke, Estrie
+     Site one-page de conversion · fichier 100 % autonome
+     (HTML + CSS + JS vanilla inline, aucune dépendance sauf Google Fonts)
+     ============================================================ -->
+
+<title>Système anti-appels manqués pour compagnies CVC | Estrie &amp; Sherbrooke</title>
+<meta name="description" content="Chaque appel manqué en janvier, c'est une fournaise à 8 000 $ qui s'en va chez ton compétiteur. ZAM texte automatiquement chaque appel manqué en 30 secondes. Compagnies CVC de l'Estrie — maximum 6 clients.">
+
+<!-- Open Graph -->
+<meta property="og:type" content="website">
+<meta property="og:locale" content="fr_CA">
+<meta property="og:site_name" content="ZAM — Zéro Appel Manqué">
+<meta property="og:title" content="Système anti-appels manqués pour compagnies CVC | Estrie">
+<meta property="og:description" content="Chaque appel manqué, ton client reçoit un texto en 30 secondes. Installé et géré pour toi. Maximum 6 compagnies CVC en Estrie.">
+<meta property="og:url" content="https://zeroappelmanque.ca/">
+<meta property="og:image" content="https://zeroappelmanque.ca/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<!-- IMAGE OG À GÉNÉRER (1200×630) — description pour production future :
+     Fond charbon #101418 avec un léger motif de givre dans les coins.
+     À gauche : gros lettrage condensé blanc cassé « Chaque appel manqué =
+     une fournaise à 8 000 $ chez ton compétiteur », le « 8 000 $ » en orange #FF6B2C.
+     À droite : silhouette SVG d'un téléphone avec une bulle SMS orange qui sort de l'écran.
+     En bas : « ZAM · Compagnies CVC de l'Estrie · Maximum 6 clients » en bleu givre #8FB8D8. -->
+
+<!-- Schema.org : LocalBusiness + Service -->
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "LocalBusiness",
+      "@id": "https://zeroappelmanque.ca/#business",
+      "name": "ZAM — Zéro Appel Manqué",
+      "description": "Système automatisé de rattrapage d'appels manqués par texto pour compagnies de chauffage et climatisation (CVC) en Estrie. Installé et géré pour le client.",
+      "email": "adam@zeroappelmanque.ca",
+      "address": {
+        "@type": "PostalAddress",
+        "addressLocality": "Sherbrooke",
+        "addressRegion": "QC",
+        "addressCountry": "CA"
+      },
+      "areaServed": [
+        { "@type": "City", "name": "Sherbrooke" },
+        { "@type": "City", "name": "Magog" },
+        { "@type": "City", "name": "Granby" },
+        { "@type": "City", "name": "Coaticook" }
+      ],
+      "founder": { "@type": "Person", "name": "Adam" },
+      "priceRange": "$$"
+    },
+    {
+      "@type": "Service",
+      "name": "Système anti-appels manqués pour compagnies CVC",
+      "serviceType": "Rattrapage automatisé d'appels manqués par texto, relance de soumissions et réactivation de liste de clients",
+      "provider": { "@id": "https://zeroappelmanque.ca/#business" },
+      "areaServed": [
+        { "@type": "City", "name": "Sherbrooke" },
+        { "@type": "City", "name": "Magog" },
+        { "@type": "City", "name": "Granby" },
+        { "@type": "City", "name": "Coaticook" }
+      ],
+      "offers": {
+        "@type": "Offer",
+        "price": "997",
+        "priceCurrency": "CAD",
+        "description": "Installation 997 $ + 747 $/mois, engagement 6 mois. Garantie 30 jours : installation remboursée si aucun lead manqué rattrapé."
+      }
+    }
+  ]
+}
+</script>
+
+<!-- Polices : Archivo Black (titres façon lettrage de camion) + Inter (corps) -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+
+<style>
+/* ============================================================
+   BASE & PALETTE — jamais plus de 4 couleurs à l'écran
+   ============================================================ */
+:root{
+  --charbon:#101418;      /* fond principal */
+  --nuit:#16202C;         /* sections froides (problème, calculateur) */
+  --fournaise:#FF6B2C;    /* EXCLUSIF : CTA + chiffres d'argent */
+  --blanc:#F4F1EA;        /* texte */
+  --givre:#8FB8D8;        /* éléments secondaires */
+  --font-display:'Archivo Black',Impact,sans-serif;
+  --font-body:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  background:var(--charbon);
+  color:var(--blanc);
+  font-family:var(--font-body);
+  font-size:1.0625rem;
+  line-height:1.6;
+  overflow-x:hidden;
+  -webkit-font-smoothing:antialiased;
+}
+/* Grain léger sur les fonds sombres (SVG feTurbulence en data-URI) */
+body::before{
+  content:"";
+  position:fixed;inset:0;
+  pointer-events:none;
+  z-index:1;
+  opacity:.05;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)' opacity='0.6'/%3E%3C/svg%3E");
+}
+img,svg{max-width:100%;display:block}
+h1,h2,h3{font-family:var(--font-display);font-weight:400;line-height:1.12;letter-spacing:-.01em}
+h1{font-size:clamp(1.9rem,7.2vw,3.6rem)}
+h2{font-size:clamp(1.55rem,5.6vw,2.6rem);margin-bottom:1rem}
+p{max-width:38rem}
+section{position:relative;padding:4.5rem 1.25rem;z-index:2}
+.wrap{max-width:64rem;margin:0 auto;position:relative}
+strong{font-weight:700}
+::selection{background:var(--fournaise);color:var(--charbon)}
+
+/* ============================================================
+   CTA — orange fournaise, cibles ≥ 48 px (gants tactiles)
+   ============================================================ */
+.cta{
+  display:inline-flex;align-items:center;justify-content:center;gap:.5rem;
+  min-height:56px;padding:1rem 1.75rem;
+  background:var(--fournaise);color:var(--charbon);
+  font-family:var(--font-body);font-weight:700;font-size:1.125rem;
+  text-decoration:none;border-radius:10px;border:none;
+  box-shadow:0 4px 0 rgba(0,0,0,.35);
+  transition:transform .15s ease,box-shadow .2s ease;
+  cursor:pointer;text-align:center;
+}
+.cta:hover{box-shadow:0 6px 24px rgba(255,107,44,.45),0 4px 0 rgba(0,0,0,.35)}
+.cta:active{transform:scale(.97)}
+.cta--xl{font-size:1.25rem;padding:1.25rem 2.25rem;width:100%;max-width:26rem}
+.cta-note{font-size:.875rem;color:var(--givre);margin-top:.75rem}
+
+/* Révélations au scroll : fondu + 12 px, une seule fois */
+.reveal{opacity:0;transform:translateY(12px);transition:opacity .35s ease-out,transform .35s ease-out}
+.reveal.vu{opacity:1;transform:none}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  .reveal{opacity:1;transform:none;transition:none}
+  *,*::before,*::after{animation-duration:.01ms !important;animation-iteration-count:1 !important;transition-duration:.01ms !important}
+}
+
+/* ============================================================
+   S1 — HÉROS
+   ============================================================ */
+.hero{
+  min-height:100svh;
+  display:flex;flex-direction:column;justify-content:center;
+  padding-top:2.5rem;padding-bottom:3rem;
+  background:
+    linear-gradient(180deg,rgba(22,32,44,.55) 0%,rgba(16,20,24,0) 55%),
+    var(--charbon);
+}
+/* Lignes de givre SVG en filigrane dans le héros */
+.hero::after{
+  content:"";position:absolute;inset:0;pointer-events:none;opacity:.5;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='420' height='420' viewBox='0 0 420 420'%3E%3Cg stroke='%238FB8D8' stroke-width='1' fill='none' opacity='0.07'%3E%3Cpath d='M60 0 L60 90 L20 130 M60 90 L100 130 M60 40 L30 20 M60 40 L90 20'/%3E%3Cpath d='M340 420 L340 330 L300 290 M340 330 L380 290 M340 380 L310 400 M340 380 L370 400'/%3E%3Cpath d='M0 260 L80 260 L120 300 M80 260 L120 220'/%3E%3Cpath d='M420 120 L350 120 L310 80 M350 120 L310 160'/%3E%3C/g%3E%3C/svg%3E");
+}
+.badge{
+  display:inline-block;
+  font-size:.8125rem;font-weight:600;letter-spacing:.04em;
+  color:var(--givre);border:1px solid rgba(143,184,216,.35);
+  border-radius:999px;padding:.45rem 1rem;margin-bottom:1.75rem;
+}
+.hero h1{margin-bottom:1.25rem}
+.hero h1 em{font-style:normal;color:var(--fournaise)}
+.hero .sous-titre{font-size:1.125rem;color:rgba(244,241,234,.85);margin-bottom:2rem}
+.hero-grid{display:grid;gap:2.5rem;align-items:center}
+@media (min-width:820px){
+  .hero-grid{grid-template-columns:1.15fr .85fr}
+  .cta--xl{width:auto}
+}
+
+/* --- Maquette de téléphone animée (élément signature) --- */
+.tel{
+  width:min(280px,78vw);margin:0 auto;
+  background:#0B0E12;border:3px solid #232B36;border-radius:36px;
+  padding:1rem .9rem 1.4rem;position:relative;
+  box-shadow:0 24px 60px rgba(0,0,0,.5);
+}
+.tel::before{ /* encoche */
+  content:"";display:block;width:38%;height:22px;margin:0 auto .9rem;
+  background:#232B36;border-radius:0 0 14px 14px;
+}
+.tel-ecran{min-height:330px;display:flex;flex-direction:column;gap:.7rem;position:relative}
+.tel-etape{opacity:0}
+/* Boucle ~8 s : sonnerie (0-2s) → manqué (2-3.5s) → SMS (3.5-7s) → reset */
+.tel.anime .etape-appel{animation:etapeAppel 8s infinite}
+.tel.anime .etape-manque{animation:etapeManque 8s infinite}
+.tel.anime .etape-sms{animation:etapeSms 8s infinite}
+.tel.anime .compteur-barre{animation:barre30 8s infinite}
+.tel.anime .icone-sonne{animation:sonne 8s infinite}
+@keyframes etapeAppel{0%{opacity:0}4%,22%{opacity:1}27%,100%{opacity:0}}
+@keyframes etapeManque{0%,26%{opacity:0}31%,94%{opacity:1}100%{opacity:0}}
+@keyframes etapeSms{0%,42%{opacity:0;transform:translateY(10px)}48%,94%{opacity:1;transform:none}100%{opacity:0}}
+@keyframes barre30{0%,31%{transform:scaleX(0)}44%,100%{transform:scaleX(1)}}
+@keyframes sonne{2%,20%{transform:rotate(0)}4%{transform:rotate(-14deg)}6%{transform:rotate(12deg)}8%{transform:rotate(-10deg)}10%{transform:rotate(8deg)}12%{transform:rotate(0)}}
+.carte-appel{
+  background:#151B22;border:1px solid #232B36;border-radius:16px;
+  padding:.9rem 1rem;display:flex;align-items:center;gap:.75rem;
+}
+.carte-appel .icone-sonne{flex:none}
+.carte-appel .nom{font-weight:700;font-size:.95rem}
+.carte-appel .detail{font-size:.78rem;color:var(--givre)}
+.etape-manque .detail{color:#E06A6A}
+.bulle-sms{
+  background:var(--fournaise);color:var(--charbon);
+  border-radius:16px 16px 16px 4px;
+  padding:.8rem .9rem;font-size:.82rem;line-height:1.45;font-weight:600;
+  max-width:95%;
+}
+.compteur{margin-top:auto}
+.compteur-texte{font-size:.72rem;color:var(--givre);display:flex;justify-content:space-between;margin-bottom:.3rem}
+.compteur-rail{height:6px;background:#232B36;border-radius:3px;overflow:hidden}
+.compteur-barre{height:100%;width:100%;background:var(--fournaise);border-radius:3px;transform:scaleX(0);transform-origin:left}
+@media (prefers-reduced-motion:reduce){
+  .tel-etape{opacity:1 !important;transform:none !important}
+  .compteur-barre{transform:scaleX(1)}
+}
+
+/* ============================================================
+   S2 — LE PROBLÈME (le plus froid du site)
+   ============================================================ */
+.probleme{background:var(--nuit)}
+.probleme::before{ /* voile glacial en haut de section */
+  content:"";position:absolute;inset:0 0 auto 0;height:120px;
+  background:linear-gradient(180deg,rgba(143,184,216,.06),transparent);
+  pointer-events:none;
+}
+.escalier{list-style:none;margin-top:2.25rem;display:grid;gap:1.4rem}
+.escalier li{
+  font-family:var(--font-display);
+  font-size:clamp(1.15rem,4.6vw,1.7rem);
+  line-height:1.3;color:var(--givre);
+  border-left:4px solid rgba(143,184,216,.35);
+  padding-left:1rem;
+}
+.escalier li:nth-child(2){margin-left:clamp(0rem,4vw,2.5rem)}
+.escalier li:nth-child(3){margin-left:clamp(0rem,8vw,5rem);color:var(--blanc);border-left-color:var(--fournaise)}
+
+/* ============================================================
+   S3 — CALCULATEUR DE PERTES (pièce maîtresse)
+   ============================================================ */
+.calculateur{background:linear-gradient(180deg,var(--nuit),var(--charbon))}
+.calc-boite{
+  background:rgba(16,20,24,.55);
+  border:1px solid rgba(143,184,216,.18);
+  border-radius:20px;padding:1.75rem 1.25rem;margin-top:2rem;
+}
+.calc-champ{margin-bottom:2rem}
+.calc-champ label{
+  display:flex;justify-content:space-between;align-items:baseline;gap:1rem;
+  font-weight:600;font-size:.95rem;margin-bottom:.9rem;
+}
+.calc-valeur{
+  font-family:var(--font-display);font-size:1.35rem;color:var(--blanc);
+  white-space:nowrap;
+}
+/* Sliders massifs, utilisables au pouce (piste 14 px, pouce 44 px + padding tactile) */
+input[type=range]{
+  -webkit-appearance:none;appearance:none;
+  width:100%;height:48px;background:transparent;cursor:pointer;touch-action:pan-y;
+}
+input[type=range]:focus-visible{outline:3px solid var(--givre);outline-offset:4px;border-radius:8px}
+input[type=range]::-webkit-slider-runnable-track{height:14px;border-radius:7px;background:linear-gradient(90deg,var(--givre) var(--pct,25%),#232B36 var(--pct,25%))}
+input[type=range]::-webkit-slider-thumb{
+  -webkit-appearance:none;width:44px;height:44px;margin-top:-15px;
+  border-radius:50%;background:var(--blanc);border:4px solid var(--givre);
+  box-shadow:0 3px 10px rgba(0,0,0,.5);
+}
+input[type=range]::-moz-range-track{height:14px;border-radius:7px;background:#232B36}
+input[type=range]::-moz-range-progress{height:14px;border-radius:7px;background:var(--givre)}
+input[type=range]::-moz-range-thumb{
+  width:38px;height:38px;border-radius:50%;
+  background:var(--blanc);border:4px solid var(--givre);
+  box-shadow:0 3px 10px rgba(0,0,0,.5);
+}
+.calc-resultat{text-align:center;padding:1.5rem 0 .5rem;border-top:1px dashed rgba(143,184,216,.25)}
+.calc-resultat .etiquette{font-size:.9rem;color:var(--givre);letter-spacing:.03em;margin-bottom:.4rem}
+#perteMois{
+  font-family:var(--font-display);
+  font-size:clamp(2.6rem,12vw,4.5rem);
+  color:var(--fournaise);line-height:1.05;
+  font-variant-numeric:tabular-nums;
+}
+#perteAn{font-size:1.05rem;color:rgba(244,241,234,.75);margin-top:.5rem}
+#perteAn b{color:var(--fournaise);font-weight:700}
+.calc-hypothese{font-size:.85rem;color:var(--givre);text-align:center;margin:1.25rem auto .5rem}
+.calc-cta{text-align:center;margin-top:1.25rem}
+
+/* ============================================================
+   S4 — LA SOLUTION (retour de la chaleur)
+   ============================================================ */
+.cartes{display:grid;gap:1.25rem;margin-top:2rem}
+@media (min-width:760px){.cartes{grid-template-columns:repeat(3,1fr)}}
+.carte{
+  background:var(--nuit);border:1px solid rgba(255,107,44,.25);
+  border-top:4px solid var(--fournaise);
+  border-radius:16px;padding:1.6rem 1.4rem;
+}
+.carte svg{width:44px;height:44px;margin-bottom:1rem}
+.carte h3{font-size:1.15rem;margin-bottom:.6rem}
+.carte p{font-size:.95rem;color:rgba(244,241,234,.85)}
+.demarcation{
+  margin-top:2.25rem;padding:1.1rem 1.25rem;
+  border:1px dashed rgba(143,184,216,.35);border-radius:12px;
+  color:var(--givre);font-size:.95rem;text-align:center;
+}
+
+/* ============================================================
+   S5 — PREUVE D'ORIGINE (fond légèrement plus clair)
+   ============================================================ */
+.origine{background:#1A2430}
+.origine blockquote{font-size:1.1rem;line-height:1.7;max-width:40rem}
+.origine blockquote b{color:var(--blanc)}
+.signature{font-family:var(--font-display);font-size:1.3rem;margin-top:1.25rem;color:var(--givre)}
+.temoignages{display:grid;gap:1rem;margin-top:2.5rem}
+@media (min-width:700px){.temoignages{grid-template-columns:1fr 1fr}}
+.temoin{ /* placeholder prêt pour 2 témoignages vidéo à venir */
+  aspect-ratio:16/9;border-radius:14px;
+  border:1px dashed rgba(143,184,216,.4);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.6rem;
+  color:var(--givre);font-size:.85rem;background:rgba(16,20,24,.4);
+}
+.temoin .rond-lecture{
+  width:52px;height:52px;border-radius:50%;
+  border:2px solid rgba(143,184,216,.5);
+  display:flex;align-items:center;justify-content:center;
+}
+
+/* ============================================================
+   S6 — COMMENT ÇA MARCHE
+   ============================================================ */
+.etapes{list-style:none;counter-reset:etape;display:grid;gap:1.75rem;margin-top:2rem}
+.etapes li{display:grid;grid-template-columns:auto 1fr;gap:1.1rem;align-items:start}
+.etapes .num{
+  font-family:var(--font-display);font-size:2.6rem;line-height:1;
+  color:var(--fournaise);min-width:2.2rem;text-align:center;
+}
+.etapes h3{font-size:1.15rem;margin-bottom:.35rem}
+.etapes p{font-size:.98rem;color:rgba(244,241,234,.85)}
+
+/* ============================================================
+   S7 — OFFRE + GARANTIE
+   ============================================================ */
+.offre-boite{
+  border:3px solid var(--fournaise);border-radius:20px;
+  padding:2rem 1.5rem;text-align:center;margin-top:1.5rem;
+  background:var(--nuit);
+}
+.offre-lignes{
+  display:flex;flex-wrap:wrap;justify-content:center;gap:.5rem 1.25rem;
+  font-family:var(--font-display);font-size:clamp(1.05rem,4vw,1.5rem);
+}
+.offre-lignes .prix{color:var(--fournaise)}
+.offre-lignes .sep{color:var(--givre)}
+.garantie{
+  display:grid;grid-template-columns:auto 1fr;gap:1rem;align-items:center;
+  margin-top:1.75rem;padding-top:1.5rem;text-align:left;
+  border-top:1px dashed rgba(143,184,216,.3);
+}
+.garantie svg{width:56px;height:56px;flex:none}
+.garantie p{font-size:1rem;font-weight:600}
+
+/* ============================================================
+   S8 — FAQ (accordéon natif)
+   ============================================================ */
+.faq details{
+  border:1px solid rgba(143,184,216,.22);border-radius:12px;
+  margin-top:.9rem;background:var(--nuit);overflow:hidden;
+}
+.faq summary{
+  list-style:none;cursor:pointer;
+  padding:1.1rem 1.25rem;min-height:56px;
+  font-weight:700;font-size:1rem;
+  display:flex;justify-content:space-between;align-items:center;gap:1rem;
+}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary::after{content:"+";font-family:var(--font-display);color:var(--fournaise);font-size:1.3rem;flex:none}
+.faq details[open] summary::after{content:"–"}
+.faq .reponse{padding:0 1.25rem 1.25rem;font-size:.97rem;color:rgba(244,241,234,.88)}
+
+/* ============================================================
+   S9 — CTA FINAL (le plus chaud du site)
+   ============================================================ */
+.final{
+  min-height:88svh;display:flex;align-items:center;text-align:center;
+  background:
+    radial-gradient(ellipse 110% 75% at 50% 115%,rgba(255,107,44,.28),transparent 65%),
+    var(--charbon);
+}
+.final .wrap{display:flex;flex-direction:column;align-items:center;gap:1.75rem}
+.final h2{font-size:clamp(1.7rem,6.5vw,3rem);max-width:22ch}
+
+/* Footer minimal */
+footer{
+  padding:2.5rem 1.25rem 7rem; /* espace pour la barre flottante mobile */
+  text-align:center;font-size:.85rem;color:var(--givre);
+  border-top:1px solid rgba(143,184,216,.15);position:relative;z-index:2;
+}
+footer a{color:var(--givre)}
+@media (min-width:820px){footer{padding-bottom:2.5rem}}
+
+/* ============================================================
+   BARRE FLOTTANTE MOBILE (après 60 % de scroll, jamais sur le calculateur)
+   ============================================================ */
+.barre-mobile{
+  position:fixed;left:0;right:0;bottom:0;z-index:50;
+  padding:.6rem .9rem calc(.6rem + env(safe-area-inset-bottom));
+  background:rgba(16,20,24,.92);backdrop-filter:blur(8px);
+  border-top:1px solid rgba(255,107,44,.35);
+  transform:translateY(110%);transition:transform .3s ease;
+}
+.barre-mobile.visible{transform:none}
+.barre-mobile .cta{width:100%;min-height:52px;font-size:1.05rem;box-shadow:none}
+@media (min-width:820px){.barre-mobile{display:none}}
+</style>
+</head>
+
+<body>
+
+<!-- ============================================================
+     VARIANTES H1 POUR TESTS A/B FUTURS :
+     A (en ligne) : « Chaque appel manqué en janvier, c'est une fournaise
+        à 8 000 $ qui s'en va chez ton compétiteur. »
+     B : « Pendant que t'es sur une job, ta boîte vocale donne tes clients
+        à ton compétiteur. »
+     C : « Combien de fournaises à 8 000 $ ta boîte vocale a laissé partir
+        cet hiver? »
+     ============================================================ -->
+
+<!-- ================= S1 — HÉROS ================= -->
+<header class="hero" id="haut">
+  <div class="wrap hero-grid">
+    <div>
+      <span class="badge">Compagnies CVC de l'Estrie · Maximum 6 clients</span>
+      <h1>Chaque appel manqué en janvier, c'est une fournaise à <em>8&nbsp;000&nbsp;$</em> qui s'en va chez ton compétiteur.</h1>
+      <p class="sous-titre">J'installe un système qui texte automatiquement chaque appel manqué en 30&nbsp;secondes — pis qui relance chaque soumission jusqu'à réponse. Toi, tu fais juste rappeler.</p>
+      <a class="cta cta--xl" href="https://TON-LIEN-CALENDRIER-GHL">Obtiens ton audit d'appels manqués gratuit&nbsp;→</a>
+      <p class="cta-note">Gratuit · 15 minutes · Les résultats sont à toi, que tu signes ou non</p>
+    </div>
+
+    <!-- Élément signature : téléphone animé (boucle 8 s, pausé hors viewport) -->
+    <div class="tel" id="telephone" role="img" aria-label="Animation : un appel manqué reçoit automatiquement un texto de réponse en 30 secondes">
+      <div class="tel-ecran">
+        <!-- Étape 1 : appel entrant -->
+        <div class="carte-appel tel-etape etape-appel">
+          <svg class="icone-sonne" width="30" height="30" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="M6.6 10.8c1.4 2.8 3.8 5.1 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1C10.6 21 3 13.4 3 4c0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.2.2 2.4.6 3.6.1.3 0 .7-.2 1l-2.3 2.2Z" fill="#8FB8D8"/>
+          </svg>
+          <div>
+            <div class="nom">Client — Rock Forest</div>
+            <div class="detail">Appel entrant…</div>
+          </div>
+        </div>
+        <!-- Étape 2 : appel manqué -->
+        <div class="carte-appel tel-etape etape-manque">
+          <svg width="30" height="30" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="M6.6 10.8c1.4 2.8 3.8 5.1 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1C10.6 21 3 13.4 3 4c0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.2.2 2.4.6 3.6.1.3 0 .7-.2 1l-2.3 2.2Z" fill="#E06A6A"/>
+            <path d="M16 3l5 5M21 3l-5 5" stroke="#E06A6A" stroke-width="2" stroke-linecap="round"/>
+          </svg>
+          <div>
+            <div class="nom">Client — Rock Forest</div>
+            <div class="detail">Appel manqué</div>
+          </div>
+        </div>
+        <!-- Étape 3 : le texto part tout seul -->
+        <div class="bulle-sms tel-etape etape-sms">
+          Salut! Ici Chauffage Tremblay. On a manqué ton appel — on est probablement sur une job 🔧 Dis-nous ce dont t'as besoin pis on te rappelle en dedans d'une heure.
+        </div>
+        <!-- Compteur 30 secondes -->
+        <div class="compteur" aria-hidden="true">
+          <div class="compteur-texte"><span>Texto envoyé automatiquement</span><span>30&nbsp;sec</span></div>
+          <div class="compteur-rail"><div class="compteur-barre"></div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<main>
+
+<!-- ================= S2 — LE PROBLÈME ================= -->
+<section class="probleme" aria-labelledby="titre-probleme">
+  <div class="wrap">
+    <h2 id="titre-probleme" class="reveal">Le pire, c'est que tu sais même pas combien t'en perds.</h2>
+    <ol class="escalier">
+      <li class="reveal">Toi pis tes gars êtes sur une job.</li>
+      <li class="reveal">Le téléphone sonne. Personne répond.</li>
+      <li class="reveal">Ce client-là vient d'appeler le prochain sur Google.</li>
+    </ol>
+  </div>
+</section>
+
+<!-- ================= S3 — LE CALCULATEUR DE PERTES ================= -->
+<section class="calculateur" id="calculateur" aria-labelledby="titre-calc">
+  <div class="wrap">
+    <h2 id="titre-calc" class="reveal">Calcule ce que ta boîte vocale te coûte.</h2>
+
+    <div class="calc-boite reveal">
+      <div class="calc-champ">
+        <label for="sliderAppels">
+          Appels manqués par semaine
+          <span class="calc-valeur" id="valAppels">5</span>
+        </label>
+        <input type="range" id="sliderAppels" min="1" max="20" step="1" value="5"
+               aria-describedby="hypothese">
+      </div>
+
+      <div class="calc-champ">
+        <label for="sliderValeur">
+          Valeur moyenne d'une job
+          <span class="calc-valeur" id="valJob">4&nbsp;000&nbsp;$</span>
+        </label>
+        <input type="range" id="sliderValeur" min="500" max="15000" step="250" value="4000">
+      </div>
+
+      <div class="calc-resultat" aria-live="polite">
+        <p class="etiquette">Pertes potentielles par MOIS</p>
+        <div id="perteMois">21&nbsp;500&nbsp;$</div>
+        <p id="perteAn">Sur un an : <b>258&nbsp;000&nbsp;$</b></p>
+      </div>
+
+      <p class="calc-hypothese" id="hypothese">Hypothèse prudente : seulement 1 appel manqué sur 4 était une vraie job.</p>
+      <div class="calc-cta">
+        <a class="cta" href="https://TON-LIEN-CALENDRIER-GHL">Vérifie le vrai chiffre avec l'audit gratuit&nbsp;→</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= S4 — LA SOLUTION ================= -->
+<section aria-labelledby="titre-solution">
+  <div class="wrap">
+    <h2 id="titre-solution" class="reveal">Le système fait la job que personne a le temps de faire.</h2>
+
+    <div class="cartes">
+      <article class="carte reveal">
+        <svg viewBox="0 0 24 24" fill="none" role="img" aria-label="Icône : texto de rattrapage">
+          <path d="M4 5h16a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H9l-4.3 3.2A.6.6 0 0 1 3.7 19.7V6a1 1 0 0 1 1-1Z" stroke="#FF6B2C" stroke-width="1.8" stroke-linejoin="round"/>
+          <path d="M8 10h8M8 13h5" stroke="#FF6B2C" stroke-width="1.8" stroke-linecap="round"/>
+        </svg>
+        <h3>Rattrapage automatique</h3>
+        <p>Appel manqué → ton client reçoit un texto en 30&nbsp;secondes. Il reste dans TA cour.</p>
+      </article>
+
+      <article class="carte reveal">
+        <svg viewBox="0 0 24 24" fill="none" role="img" aria-label="Icône : relances répétées">
+          <path d="M20 12a8 8 0 1 1-2.3-5.6" stroke="#FF6B2C" stroke-width="1.8" stroke-linecap="round"/>
+          <path d="M20 3v4h-4" stroke="#FF6B2C" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M12 8v4l3 2" stroke="#FF6B2C" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        <h3>Relances de soumissions</h3>
+        <p>Chaque soumission envoyée est relancée 3 fois sur 14 jours. Automatiquement.</p>
+      </article>
+
+      <article class="carte reveal">
+        <svg viewBox="0 0 24 24" fill="none" role="img" aria-label="Icône : liste de clients qui rapporte">
+          <path d="M8 10a3 3 0 1 0 0-6 3 3 0 0 0 0 6ZM2.5 20c.5-3.3 2.8-5 5.5-5s5 1.7 5.5 5" stroke="#FF6B2C" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M17 8v6M14 11h6" stroke="#FF6B2C" stroke-width="1.8" stroke-linecap="round"/>
+        </svg>
+        <h3>Ta liste de clients qui rapporte</h3>
+        <p>Rappels d'entretien à l'automne, clim au printemps. Du revenu avec du monde qui te connaît déjà.</p>
+      </article>
+    </div>
+
+    <p class="demarcation reveal">Pas de site web à refaire. Pas de pub à payer. Pas de logiciel à apprendre. Ton numéro actuel continue de marcher pareil.</p>
+  </div>
+</section>
+
+<!-- ================= S5 — PREUVE D'ORIGINE ================= -->
+<section class="origine" aria-labelledby="titre-origine">
+  <div class="wrap">
+    <h2 id="titre-origine" class="reveal">Bâti sur un chantier, pas dans un bureau.</h2>
+    <blockquote class="reveal">
+      <p>« J'ai opéré ma propre compagnie de services résidentiels pendant 3 étés — les soumissions, les rappels, les appels manqués entre deux échelles, je les ai vécus. Ce système-là, je l'ai bâti parce que <b>J'EN</b> avais besoin. Aujourd'hui je l'installe pour un maximum de 6 compagnies CVC en Estrie. Quand tu m'écris, c'est moi qui réponds. »</p>
+      <p class="signature">— Adam</p>
+    </blockquote>
+
+    <!-- Placeholders prêts pour 2 témoignages vidéo à venir :
+         remplacer chaque .temoin par l'embed vidéo au moment venu -->
+    <div class="temoignages">
+      <div class="temoin reveal">
+        <span class="rond-lecture" aria-hidden="true">
+          <svg width="18" height="18" viewBox="0 0 24 24"><path d="M8 5v14l11-7Z" fill="#8FB8D8"/></svg>
+        </span>
+        Témoignage client à venir
+      </div>
+      <div class="temoin reveal">
+        <span class="rond-lecture" aria-hidden="true">
+          <svg width="18" height="18" viewBox="0 0 24 24"><path d="M8 5v14l11-7Z" fill="#8FB8D8"/></svg>
+        </span>
+        Témoignage client à venir
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= S6 — COMMENT ÇA MARCHE ================= -->
+<section aria-labelledby="titre-etapes">
+  <div class="wrap">
+    <h2 id="titre-etapes" class="reveal">Comment ça marche</h2>
+    <ol class="etapes">
+      <li class="reveal">
+        <span class="num" aria-hidden="true">1</span>
+        <div>
+          <h3>L'audit (gratuit).</h3>
+          <p>J'appelle ta ligne 6 fois sur une semaine, à des heures aléatoires. Je documente tout.</p>
+        </div>
+      </li>
+      <li class="reveal">
+        <span class="num" aria-hidden="true">2</span>
+        <div>
+          <h3>Les résultats.</h3>
+          <p>15 minutes ensemble : combien d'appels tombent dans le vide, pis ce que ça vaut en dollars.</p>
+        </div>
+      </li>
+      <li class="reveal">
+        <span class="num" aria-hidden="true">3</span>
+        <div>
+          <h3>Le système (si tu veux).</h3>
+          <p>Installé en 14 jours. Garanti 30 jours ou l'installation est remboursée.</p>
+        </div>
+      </li>
+    </ol>
+  </div>
+</section>
+
+<!-- ================= S7 — OFFRE + GARANTIE ================= -->
+<section aria-labelledby="titre-offre">
+  <div class="wrap">
+    <h2 id="titre-offre" class="reveal">L'offre, sans détour.</h2>
+    <div class="offre-boite reveal">
+      <p class="offre-lignes">
+        <span>Installation <span class="prix">997&nbsp;$</span></span>
+        <span class="sep">·</span>
+        <span><span class="prix">747&nbsp;$</span>/mois</span>
+        <span class="sep">·</span>
+        <span>Engagement 6 mois</span>
+        <span class="sep">·</span>
+        <span>Maximum 6 clients</span>
+      </p>
+      <div class="garantie">
+        <svg viewBox="0 0 24 24" fill="none" role="img" aria-label="Sceau de garantie">
+          <path d="M12 2l2.4 1.7 2.9-.3 1 2.7 2.7 1-.3 2.9L22 12l-1.7 2.4.3 2.9-2.7 1-1 2.7-2.9-.3L12 22l-2.4-1.7-2.9.3-1-2.7-2.7-1 .3-2.9L2 12l1.7-2.4-.3-2.9 2.7-1 1-2.7 2.9.3L12 2Z" stroke="#FF6B2C" stroke-width="1.6" stroke-linejoin="round"/>
+          <path d="M8.5 12.2l2.3 2.3 4.7-4.7" stroke="#FF6B2C" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        <p>Si le système ne rattrape pas au moins un lead manqué dans les 30 premiers jours, je te rembourse l'installation au complet.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= S8 — FAQ ================= -->
+<section class="faq" aria-labelledby="titre-faq">
+  <div class="wrap">
+    <h2 id="titre-faq" class="reveal">Les questions que tout le monde pose</h2>
+
+    <details class="reveal">
+      <summary>C'est-tu compliqué à utiliser?</summary>
+      <p class="reponse">Non. Toi, tu changes rien à ta façon de travailler. Le système roule tout seul en arrière-plan. Ta seule job : rappeler le monde qui a répondu au texto. C'est tout.</p>
+    </details>
+
+    <details class="reveal">
+      <summary>Mes clients vont-tu trouver ça impersonnel?</summary>
+      <p class="reponse">C'est le contraire. En ce moment, ils tombent sur ta boîte vocale — ça, c'est impersonnel. Avec le système, ils reçoivent une vraie réponse en 30 secondes, écrite dans tes mots. Pis après, c'est toi qui rappelles, comme d'habitude.</p>
+    </details>
+
+    <details class="reveal">
+      <summary>Je perds-tu mon numéro actuel?</summary>
+      <p class="reponse">Non. Ton numéro reste exactement le même pis ta ligne continue de marcher pareil. Le système s'ajoute par-dessus ce que t'as déjà — il remplace rien.</p>
+    </details>
+
+    <details class="reveal">
+      <summary>Pourquoi juste 6 clients?</summary>
+      <p class="reponse">Parce que c'est moi qui installe pis qui gère chaque système. À 6 compagnies, je peux répondre moi-même à tout le monde, vite. Pis je prendrai pas deux compagnies qui se battent pour le même territoire.</p>
+    </details>
+  </div>
+</section>
+
+<!-- ================= S9 — CTA FINAL ================= -->
+<section class="final" aria-labelledby="titre-final">
+  <div class="wrap">
+    <h2 id="titre-final" class="reveal">Curieux de savoir combien d'appels tu manques VRAIMENT?</h2>
+    <a class="cta cta--xl reveal" href="https://TON-LIEN-CALENDRIER-GHL">Obtiens ton audit d'appels manqués gratuit&nbsp;→</a>
+    <p class="cta-note reveal">Gratuit · Zéro minute de ton temps · Résultats à toi</p>
+  </div>
+</section>
+
+</main>
+
+<!-- ================= FOOTER ================= -->
+<footer>
+  <p><strong>ZAM — Zéro Appel Manqué</strong> · Sherbrooke, Estrie (Québec)</p>
+  <p><a href="mailto:adam@zeroappelmanque.ca">adam@zeroappelmanque.ca</a></p>
+  <p>© 2026 ZAM — Zéro Appel Manqué</p>
+</footer>
+
+<!-- ================= BARRE FLOTTANTE MOBILE ================= -->
+<div class="barre-mobile" id="barreMobile">
+  <a class="cta" href="https://TON-LIEN-CALENDRIER-GHL">Audit gratuit&nbsp;→</a>
+</div>
+
+<script>
+/* ============================================================
+   JS VANILLA — tout est progressif : sans JS, le site reste lisible
+   ============================================================ */
+(function(){
+  "use strict";
+  var reduitMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  /* ---------- Format monétaire québécois : 12 900 $ ---------- */
+  function fmt(n){
+    n = Math.round(n);
+    return n.toString().replace(/\B(?=(\d{3})+(?!\d))/g, " ") + " $";
+  }
+
+  /* ---------- S3 : Calculateur de pertes ---------- */
+  var sAppels = document.getElementById("sliderAppels");
+  var sValeur = document.getElementById("sliderValeur");
+  var affAppels = document.getElementById("valAppels");
+  var affJob = document.getElementById("valJob");
+  var affMois = document.getElementById("perteMois");
+  var affAn = document.getElementById("perteAn");
+  var animId = null;
+  var moisCourant = 0;
+
+  function calcule(){
+    /* pertes/mois = appels × 25 % (vraies jobs) × valeur × 4,3 semaines */
+    return sAppels.value * 0.25 * sValeur.value * 4.3;
+  }
+  function peintPiste(sl){
+    var pct = (sl.value - sl.min) / (sl.max - sl.min) * 100;
+    sl.style.setProperty("--pct", pct + "%");
+  }
+  function easeOut(t){ return 1 - Math.pow(1 - t, 3); }
+
+  /* Count-up de 600 ms — le moment émotionnel du site */
+  function countUp(cible){
+    if (animId) cancelAnimationFrame(animId);
+    if (reduitMotion){
+      moisCourant = cible;
+      affMois.textContent = fmt(cible);
+      affAn.innerHTML = "Sur un an : <b>" + fmt(cible * 12) + "</b>";
+      return;
+    }
+    var depart = moisCourant, debut = null, DUREE = 600;
+    function pas(ts){
+      if (!debut) debut = ts;
+      var t = Math.min((ts - debut) / DUREE, 1);
+      var v = depart + (cible - depart) * easeOut(t);
+      affMois.textContent = fmt(v);
+      affAn.innerHTML = "Sur un an : <b>" + fmt(v * 12) + "</b>";
+      if (t < 1){ animId = requestAnimationFrame(pas); }
+      else { moisCourant = cible; animId = null; }
+    }
+    animId = requestAnimationFrame(pas);
+  }
+
+  function majCalculateur(){
+    affAppels.textContent = sAppels.value;
+    affJob.textContent = fmt(+sValeur.value);
+    peintPiste(sAppels); peintPiste(sValeur);
+    countUp(calcule());
+  }
+  sAppels.addEventListener("input", majCalculateur);
+  sValeur.addEventListener("input", majCalculateur);
+  /* état initial sans animation */
+  moisCourant = calcule();
+  affAppels.textContent = sAppels.value;
+  affJob.textContent = fmt(+sValeur.value);
+  affMois.textContent = fmt(moisCourant);
+  affAn.innerHTML = "Sur un an : <b>" + fmt(moisCourant * 12) + "</b>";
+  peintPiste(sAppels); peintPiste(sValeur);
+
+  /* ---------- Révélations au scroll (une seule fois) ---------- */
+  var revels = document.querySelectorAll(".reveal");
+  if ("IntersectionObserver" in window && !reduitMotion){
+    var obs = new IntersectionObserver(function(entrees){
+      entrees.forEach(function(e){
+        if (e.isIntersecting){ e.target.classList.add("vu"); obs.unobserve(e.target); }
+      });
+    }, { threshold: 0.15, rootMargin: "0px 0px -8% 0px" });
+    revels.forEach(function(el){ obs.observe(el); });
+  } else {
+    revels.forEach(function(el){ el.classList.add("vu"); });
+  }
+
+  /* ---------- Héros : animation du téléphone pausée hors viewport ---------- */
+  var tel = document.getElementById("telephone");
+  if ("IntersectionObserver" in window && !reduitMotion){
+    var obsTel = new IntersectionObserver(function(entrees){
+      entrees.forEach(function(e){
+        tel.classList.toggle("anime", e.isIntersecting);
+      });
+    }, { threshold: 0.25 });
+    obsTel.observe(tel);
+  } else if (!reduitMotion){
+    tel.classList.add("anime");
+  }
+
+  /* ---------- Barre flottante mobile : après 60 % de scroll,
+       jamais par-dessus le calculateur ni le CTA final ---------- */
+  var barre = document.getElementById("barreMobile");
+  var calc = document.getElementById("calculateur");
+  var finale = document.querySelector(".final");
+  var attente = false;
+
+  function majBarre(){
+    attente = false;
+    var progression = (window.scrollY + window.innerHeight) /
+                      document.documentElement.scrollHeight;
+    var visible = progression > 0.6;
+    if (visible){
+      /* masquer si le calculateur ou le CTA final est à l'écran */
+      [calc, finale].forEach(function(sec){
+        var r = sec.getBoundingClientRect();
+        if (r.top < window.innerHeight * 0.85 && r.bottom > window.innerHeight * 0.25){
+          visible = false;
+        }
+      });
+    }
+    barre.classList.toggle("visible", visible);
+  }
+  window.addEventListener("scroll", function(){
+    if (!attente){ attente = true; requestAnimationFrame(majBarre); }
+  }, { passive: true });
+})();
+</script>
+
+</body>
+</html>
