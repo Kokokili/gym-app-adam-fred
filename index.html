@@ -1,0 +1,915 @@
+<!DOCTYPE html>
+<html lang="fr-CA">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Système anti-appels manqués pour compagnies CVC | Estrie &amp; Sherbrooke</title>
+<meta name="description" content="Chaque appel manqué en hiver, c'est une fournaise à 8 000 $ perdue. ZAM texte automatiquement chaque appel manqué en 30 secondes pour les compagnies CVC de l'Estrie.">
+<meta property="og:title" content="ZAM — Zéro Appel Manqué | Compagnies CVC Estrie">
+<meta property="og:description" content="Système automatisé qui rattrape chaque appel manqué en 30 secondes. Pour compagnies de chauffage/climatisation en Estrie.">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="fr_CA">
+<!-- OG Image: à générer — visuel SVG montrant un téléphone avec bulle SMS orange sur fond charbon, texte "Zéro Appel Manqué" en Archivo Black -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "LocalBusiness",
+  "name": "ZAM — Zéro Appel Manqué",
+  "description": "Système automatisé de rattrapage d'appels manqués pour compagnies CVC",
+  "areaServed": [
+    {"@type": "City", "name": "Sherbrooke"},
+    {"@type": "City", "name": "Magog"},
+    {"@type": "City", "name": "Granby"},
+    {"@type": "City", "name": "Coaticook"}
+  ],
+  "address": {
+    "@type": "PostalAddress",
+    "addressRegion": "QC",
+    "addressLocality": "Sherbrooke",
+    "addressCountry": "CA"
+  },
+  "hasOfferCatalog": {
+    "@type": "OfferCatalog",
+    "name": "Services ZAM",
+    "itemListElement": [{
+      "@type": "Service",
+      "name": "Système anti-appels manqués CVC",
+      "description": "Installation et gestion d'un système automatisé de rattrapage d'appels manqués par SMS",
+      "areaServed": "Estrie, Québec"
+    }]
+  }
+}
+</script>
+<style>
+/* ===== RESET & BASE ===== */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+body {
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  background: #101418;
+  color: #F4F1EA;
+  line-height: 1.6;
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+img, svg { display: block; max-width: 100%; }
+a { color: inherit; text-decoration: none; }
+button { font-family: inherit; border: none; cursor: pointer; }
+
+/* ===== VARIABLES ===== */
+:root {
+  --charbon: #101418;
+  --bleu-nuit: #16202C;
+  --orange: #FF6B2C;
+  --orange-hover: #FF8A55;
+  --blanc: #F4F1EA;
+  --givre: #8FB8D8;
+  --font-display: 'Anton', sans-serif;
+  --font-body: 'Inter', sans-serif;
+}
+
+/* ===== TYPO ===== */
+h1, h2, h3 { font-family: var(--font-display); font-weight: 400; line-height: 1.1; }
+h1 { font-size: clamp(2rem, 7vw, 3.5rem); }
+h2 { font-size: clamp(1.6rem, 5vw, 2.8rem); }
+h3 { font-size: clamp(1.2rem, 3.5vw, 1.6rem); }
+p { max-width: 60ch; }
+
+/* ===== GRAIN TEXTURE ===== */
+.grain::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  opacity: 0.03;
+  pointer-events: none;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)'/%3E%3C/svg%3E");
+  background-size: 200px;
+}
+
+/* ===== LAYOUT ===== */
+.container { width: 100%; max-width: 800px; margin: 0 auto; padding: 0 1.25rem; }
+section { position: relative; padding: 5rem 0; }
+
+/* ===== CTA BUTTONS ===== */
+.cta-primary {
+  display: inline-block;
+  background: var(--orange);
+  color: #fff;
+  font-weight: 700;
+  font-size: 1.125rem;
+  padding: 1rem 2rem;
+  border-radius: 8px;
+  min-height: 48px;
+  transition: transform 0.15s ease, box-shadow 0.2s ease;
+  text-align: center;
+}
+.cta-primary:hover, .cta-primary:focus {
+  transform: scale(1.03);
+  box-shadow: 0 8px 30px rgba(255, 107, 44, 0.35);
+  background: var(--orange-hover);
+}
+.cta-primary:active { transform: scale(0.98); }
+
+.cta-secondary {
+  display: inline-block;
+  color: var(--orange);
+  font-weight: 600;
+  font-size: 1rem;
+  padding: 0.75rem 0;
+  border-bottom: 2px solid var(--orange);
+  transition: opacity 0.2s;
+}
+.cta-secondary:hover { opacity: 0.8; }
+
+/* ===== S1 — HÉROS ===== */
+#hero {
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 6rem 0 4rem;
+  background: var(--charbon);
+  position: relative;
+  overflow: hidden;
+}
+#hero .frost-lines {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0.06;
+}
+.badge {
+  display: inline-block;
+  font-size: 0.8rem;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  color: var(--givre);
+  border: 1px solid rgba(143, 184, 216, 0.3);
+  padding: 0.4rem 0.9rem;
+  border-radius: 100px;
+  margin-bottom: 1.5rem;
+}
+#hero h1 { margin-bottom: 1.25rem; }
+#hero .subtitle {
+  font-size: clamp(1rem, 2.5vw, 1.2rem);
+  color: rgba(244, 241, 234, 0.8);
+  margin-bottom: 2rem;
+  max-width: 50ch;
+}
+.micro-proof {
+  margin-top: 0.75rem;
+  font-size: 0.85rem;
+  color: rgba(244, 241, 234, 0.6);
+}
+
+/* Phone mockup */
+.phone-mockup {
+  margin-top: 3rem;
+  width: 100%;
+  max-width: 300px;
+  margin-left: auto;
+  margin-right: auto;
+}
+.phone-frame {
+  background: #1a2030;
+  border-radius: 24px;
+  border: 2px solid rgba(143, 184, 216, 0.2);
+  padding: 1.5rem 1rem;
+  position: relative;
+}
+.phone-notch {
+  width: 80px;
+  height: 6px;
+  background: #2a3444;
+  border-radius: 3px;
+  margin: 0 auto 1.5rem;
+}
+.phone-screen { min-height: 200px; position: relative; }
+.sms-bubble {
+  background: var(--orange);
+  color: #fff;
+  padding: 0.9rem 1rem;
+  border-radius: 16px 16px 4px 16px;
+  font-size: 0.82rem;
+  line-height: 1.5;
+  opacity: 0;
+  transform: translateY(10px);
+  animation: bubbleIn 0.5s ease forwards;
+  animation-delay: 3s;
+}
+.missed-call {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  color: #ef4444;
+  font-size: 0.9rem;
+  font-weight: 600;
+  margin-bottom: 1rem;
+  opacity: 0;
+  animation: fadeIn 0.4s ease forwards;
+  animation-delay: 1s;
+}
+.timer-badge {
+  display: inline-block;
+  background: rgba(255, 107, 44, 0.15);
+  color: var(--orange);
+  font-size: 0.75rem;
+  font-weight: 700;
+  padding: 0.3rem 0.6rem;
+  border-radius: 6px;
+  margin-top: 0.75rem;
+  opacity: 0;
+  animation: fadeIn 0.3s ease forwards;
+  animation-delay: 3.5s;
+}
+@keyframes fadeIn { to { opacity: 1; } }
+@keyframes bubbleIn { to { opacity: 1; transform: translateY(0); } }
+
+/* ===== S2 — PROBLÈME ===== */
+#probleme {
+  background: var(--bleu-nuit);
+  position: relative;
+}
+#probleme::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--givre), transparent);
+  opacity: 0.2;
+}
+.escalier { list-style: none; }
+.escalier li {
+  font-size: clamp(1.1rem, 3vw, 1.4rem);
+  padding: 1rem 0;
+  padding-left: 1.5rem;
+  border-left: 3px solid var(--givre);
+  margin-bottom: 1rem;
+  opacity: 0.85;
+}
+.escalier li:last-child { border-left-color: #ef4444; opacity: 1; font-weight: 600; }
+
+/* ===== S3 — CALCULATEUR ===== */
+#calculateur {
+  background: var(--charbon);
+  padding: 5rem 0;
+}
+.calc-box {
+  background: rgba(22, 32, 44, 0.6);
+  border: 1px solid rgba(143, 184, 216, 0.15);
+  border-radius: 16px;
+  padding: 2.5rem 1.5rem;
+}
+.slider-group { margin-bottom: 2rem; }
+.slider-label {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  margin-bottom: 0.75rem;
+  font-size: 0.95rem;
+}
+.slider-value {
+  font-weight: 700;
+  color: var(--orange);
+  font-size: 1.1rem;
+}
+input[type="range"] {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 8px;
+  border-radius: 4px;
+  background: #2a3444;
+  outline: none;
+  cursor: pointer;
+}
+input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: var(--orange);
+  border: 3px solid #fff;
+  box-shadow: 0 2px 8px rgba(255, 107, 44, 0.4);
+}
+input[type="range"]::-moz-range-thumb {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: var(--orange);
+  border: 3px solid #fff;
+  box-shadow: 0 2px 8px rgba(255, 107, 44, 0.4);
+}
+.result-display { text-align: center; margin-top: 2.5rem; }
+.result-label { font-size: 0.9rem; color: rgba(244, 241, 234, 0.7); margin-bottom: 0.5rem; }
+.result-amount {
+  font-family: var(--font-display);
+  font-size: clamp(2.5rem, 10vw, 4.5rem);
+  color: var(--orange);
+  line-height: 1;
+}
+.result-annual {
+  font-size: 1.1rem;
+  color: var(--givre);
+  margin-top: 0.5rem;
+  font-weight: 600;
+}
+.result-note {
+  font-size: 0.85rem;
+  color: rgba(244, 241, 234, 0.5);
+  margin-top: 1.25rem;
+  font-style: italic;
+}
+.calc-cta { text-align: center; margin-top: 2rem; }
+
+/* ===== S4 — SOLUTION ===== */
+#solution { background: var(--bleu-nuit); }
+.cards { display: grid; gap: 1.5rem; margin-top: 2rem; }
+.card {
+  background: rgba(16, 20, 24, 0.6);
+  border: 1px solid rgba(143, 184, 216, 0.1);
+  border-radius: 12px;
+  padding: 1.75rem;
+}
+.card-icon {
+  width: 48px;
+  height: 48px;
+  margin-bottom: 1rem;
+  color: var(--orange);
+}
+.card h3 { margin-bottom: 0.5rem; }
+.card p { font-size: 0.95rem; color: rgba(244, 241, 234, 0.8); }
+.honest-line {
+  margin-top: 3rem;
+  padding-top: 2rem;
+  border-top: 1px solid rgba(143, 184, 216, 0.1);
+  font-size: 0.95rem;
+  color: rgba(244, 241, 234, 0.7);
+  line-height: 1.8;
+}
+
+/* ===== S5 — PREUVE ===== */
+#preuve {
+  background: #1a2030;
+}
+#preuve .text-block {
+  font-size: 1.05rem;
+  line-height: 1.8;
+  color: rgba(244, 241, 234, 0.85);
+  margin-top: 1.5rem;
+}
+#preuve .signature {
+  margin-top: 1.25rem;
+  font-weight: 700;
+  color: var(--blanc);
+}
+.testimonials-placeholder {
+  margin-top: 3rem;
+  display: grid;
+  gap: 1rem;
+}
+.testimonial-slot {
+  border: 1px dashed rgba(143, 184, 216, 0.2);
+  border-radius: 12px;
+  padding: 2rem;
+  text-align: center;
+  color: rgba(244, 241, 234, 0.3);
+  font-size: 0.85rem;
+}
+
+/* ===== S6 — ÉTAPES ===== */
+#etapes { background: var(--charbon); }
+.steps { list-style: none; margin-top: 2rem; counter-reset: step; }
+.steps li {
+  counter-increment: step;
+  padding: 1.5rem 0;
+  padding-left: 4rem;
+  position: relative;
+  border-bottom: 1px solid rgba(143, 184, 216, 0.08);
+}
+.steps li::before {
+  content: counter(step);
+  position: absolute;
+  left: 0;
+  top: 1.5rem;
+  font-family: var(--font-display);
+  font-size: 2rem;
+  color: var(--orange);
+  line-height: 1;
+}
+.steps li h3 { margin-bottom: 0.3rem; }
+.steps li p { font-size: 0.95rem; color: rgba(244, 241, 234, 0.75); }
+
+/* ===== S7 — OFFRE ===== */
+#offre { background: var(--bleu-nuit); }
+.offre-box {
+  border: 2px solid var(--orange);
+  border-radius: 16px;
+  padding: 2.5rem 1.5rem;
+  text-align: center;
+}
+.offre-prix {
+  font-family: var(--font-display);
+  font-size: clamp(1.2rem, 4vw, 1.6rem);
+  margin: 1.5rem 0;
+  line-height: 1.6;
+}
+.offre-prix span { color: var(--orange); }
+.garantie {
+  display: flex;
+  align-items: flex-start;
+  gap: 1rem;
+  text-align: left;
+  background: rgba(255, 107, 44, 0.08);
+  border-radius: 12px;
+  padding: 1.5rem;
+  margin-top: 2rem;
+}
+.garantie-icon { flex-shrink: 0; width: 40px; height: 40px; color: var(--orange); }
+.garantie p { font-size: 0.95rem; line-height: 1.6; }
+
+/* ===== S8 — FAQ ===== */
+#faq { background: var(--charbon); }
+.faq-list { margin-top: 2rem; }
+details {
+  border-bottom: 1px solid rgba(143, 184, 216, 0.1);
+  padding: 1.25rem 0;
+}
+summary {
+  cursor: pointer;
+  font-weight: 600;
+  font-size: 1.05rem;
+  list-style: none;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  min-height: 48px;
+}
+summary::-webkit-details-marker { display: none; }
+summary::after {
+  content: '+';
+  font-size: 1.5rem;
+  color: var(--givre);
+  transition: transform 0.2s;
+}
+details[open] summary::after { content: '−'; }
+details p {
+  margin-top: 1rem;
+  font-size: 0.95rem;
+  color: rgba(244, 241, 234, 0.75);
+  line-height: 1.7;
+  padding-right: 2rem;
+}
+
+/* ===== S9 — CTA FINAL ===== */
+#cta-final {
+  background: linear-gradient(180deg, var(--bleu-nuit) 0%, #1f1208 100%);
+  text-align: center;
+  padding: 6rem 0;
+}
+#cta-final h2 { margin-bottom: 2rem; }
+#cta-final .micro-proof { margin-top: 1rem; }
+
+/* ===== FOOTER ===== */
+footer {
+  background: var(--charbon);
+  padding: 2rem 0;
+  text-align: center;
+  font-size: 0.8rem;
+  color: rgba(244, 241, 234, 0.4);
+  border-top: 1px solid rgba(143, 184, 216, 0.08);
+}
+footer p + p { margin-top: 0.3rem; }
+
+/* ===== BARRE FLOTTANTE MOBILE ===== */
+.sticky-cta {
+  display: none;
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  background: rgba(16, 20, 24, 0.95);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  padding: 0.75rem 1.25rem;
+  z-index: 1000;
+  border-top: 1px solid rgba(143, 184, 216, 0.1);
+  transform: translateY(100%);
+  transition: transform 0.3s ease;
+}
+.sticky-cta.visible { transform: translateY(0); }
+.sticky-cta .cta-primary {
+  display: block;
+  width: 100%;
+  font-size: 1rem;
+  padding: 0.9rem;
+}
+
+/* ===== SCROLL REVEAL ===== */
+.reveal {
+  opacity: 0;
+  transform: translateY(12px);
+  transition: opacity 0.4s ease, transform 0.4s ease;
+}
+.reveal.visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+@media (prefers-reduced-motion: reduce) {
+  .reveal { opacity: 1; transform: none; transition: none; }
+  .sms-bubble, .missed-call, .timer-badge { opacity: 1; transform: none; animation: none; }
+}
+
+/* ===== RESPONSIVE ===== */
+@media (min-width: 640px) {
+  .cards { grid-template-columns: 1fr 1fr 1fr; }
+  section { padding: 6rem 0; }
+  .calc-box { padding: 3rem 2.5rem; }
+  .testimonials-placeholder { grid-template-columns: 1fr 1fr; }
+}
+@media (max-width: 639px) {
+  .sticky-cta { display: block; }
+  #hero { padding: 4rem 0 3rem; }
+  .phone-mockup { max-width: 260px; }
+}
+</style>
+</head>
+<body>
+
+<!-- ===== S1 — HÉROS ===== -->
+<header id="hero" class="grain">
+  <!-- Frost lines SVG pattern -->
+  <svg class="frost-lines" aria-hidden="true" preserveAspectRatio="none" viewBox="0 0 800 600">
+    <line x1="0" y1="100" x2="800" y2="80" stroke="#8FB8D8" stroke-width="0.5" opacity="0.3"/>
+    <line x1="0" y1="250" x2="600" y2="230" stroke="#8FB8D8" stroke-width="0.3" opacity="0.2"/>
+    <line x1="200" y1="400" x2="800" y2="420" stroke="#8FB8D8" stroke-width="0.4" opacity="0.15"/>
+    <line x1="0" y1="500" x2="500" y2="510" stroke="#8FB8D8" stroke-width="0.3" opacity="0.1"/>
+    <path d="M100,0 L120,50 L95,80 L110,140" stroke="#8FB8D8" stroke-width="0.3" fill="none" opacity="0.15"/>
+    <path d="M600,0 L580,60 L610,100 L590,160" stroke="#8FB8D8" stroke-width="0.3" fill="none" opacity="0.1"/>
+  </svg>
+
+  <div class="container">
+    <span class="badge">Compagnies CVC de l'Estrie · Maximum 6 clients</span>
+
+    <!-- H1 principal -->
+    <h1>Chaque appel manqué en janvier, c'est une fournaise à 8&nbsp;000&nbsp;$ qui s'en va chez ton compétiteur.</h1>
+
+    <!--
+      VARIANTES A/B DU H1 :
+      V2: « Pendant que t'es dans une cave à installer une fournaise, ton prochain contrat à 8 000 $ appelle — pis personne répond. »
+      V3: « Ton téléphone sonne. T'es les deux mains dans un échangeur d'air. Ce client-là vient de googler ton compétiteur. »
+      V4: « 62 % des gens qui tombent sur une boîte vocale rappellent jamais. Combien ça te coûte par mois? »
+    -->
+
+    <p class="subtitle">J'installe un système qui texte automatiquement chaque appel manqué en 30&nbsp;secondes — pis qui relance chaque soumission jusqu'à réponse. Toi, tu fais juste rappeler.</p>
+
+    <a href="#TON-LIEN-CALENDRIER-GHL" class="cta-primary" aria-label="Réserver un audit d'appels manqués gratuit">Obtiens ton audit d'appels manqués gratuit →</a>
+    <p class="micro-proof">Gratuit · 15 minutes · Les résultats sont à toi, que tu signes ou non</p>
+
+    <!-- Phone mockup animation -->
+    <div class="phone-mockup" aria-label="Animation montrant un appel manqué suivi d'un SMS automatique envoyé en 30 secondes">
+      <div class="phone-frame">
+        <div class="phone-notch"></div>
+        <div class="phone-screen" id="phoneScreen">
+          <div class="missed-call">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 16.92v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07 19.5 19.5 0 01-6-6 19.79 19.79 0 01-3.07-8.67A2 2 0 014.11 2h3a2 2 0 012 1.72c.127.96.361 1.903.7 2.81a2 2 0 01-.45 2.11L8.09 9.91a16 16 0 006 6l1.27-1.27a2 2 0 012.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0122 16.92z"/><line x1="1" y1="1" x2="23" y2="23" stroke="#ef4444" stroke-width="2"/></svg>
+            Appel manqué
+          </div>
+          <div class="sms-bubble">
+            Salut! Ici Chauffage Tremblay. On a manqué ton appel — on est probablement sur une job 🔧 Dis-nous ce dont t'as besoin pis on te rappelle en dedans d'une heure.
+          </div>
+          <div class="timer-badge">⚡ Envoyé en 30 sec</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<main>
+<!-- ===== S2 — PROBLÈME ===== -->
+<section id="probleme" class="grain">
+  <div class="container">
+    <h2 class="reveal">Le pire, c'est que tu sais même pas combien t'en perds.</h2>
+    <ul class="escalier">
+      <li class="reveal">Toi pis tes gars êtes sur une job.</li>
+      <li class="reveal">Le téléphone sonne. Personne répond.</li>
+      <li class="reveal">Ce client-là vient d'appeler le prochain sur Google.</li>
+    </ul>
+  </div>
+</section>
+
+<!-- ===== S3 — CALCULATEUR ===== -->
+<section id="calculateur">
+  <div class="container">
+    <h2 class="reveal">Calcule ce que ta boîte vocale te coûte.</h2>
+    <div class="calc-box reveal" id="calcBox">
+      <div class="slider-group">
+        <div class="slider-label">
+          <span>Appels manqués par semaine</span>
+          <span class="slider-value" id="callsValue">5</span>
+        </div>
+        <input type="range" id="callsSlider" min="1" max="20" value="5" aria-label="Nombre d'appels manqués par semaine">
+      </div>
+      <div class="slider-group">
+        <div class="slider-label">
+          <span>Valeur moyenne d'une job</span>
+          <span class="slider-value" id="jobValue">4 000 $</span>
+        </div>
+        <input type="range" id="jobSlider" min="500" max="15000" value="4000" step="500" aria-label="Valeur moyenne d'une job en dollars">
+      </div>
+      <div class="result-display">
+        <p class="result-label">Pertes mensuelles estimées</p>
+        <p class="result-amount" id="resultMonthly" aria-live="polite">5 375 $</p>
+        <p class="result-annual" id="resultAnnual">64 500 $ par année</p>
+        <p class="result-note">Hypothèse prudente : seulement 1 appel manqué sur 4 était une vraie job.</p>
+      </div>
+      <div class="calc-cta">
+        <a href="#TON-LIEN-CALENDRIER-GHL" class="cta-secondary">Vérifie le vrai chiffre avec l'audit gratuit →</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== S4 — SOLUTION ===== -->
+<section id="solution">
+  <div class="container">
+    <h2 class="reveal">Le système qui garde tes clients dans ta cour.</h2>
+    <div class="cards">
+      <div class="card reveal">
+        <svg class="card-icon" viewBox="0 0 48 48" fill="none" aria-hidden="true">
+          <rect x="12" y="4" width="24" height="40" rx="4" stroke="currentColor" stroke-width="2.5"/>
+          <path d="M20 34h8" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+          <path d="M30 18l-4 4-2-2" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        <h3>Rattrapage automatique</h3>
+        <p>Appel manqué → ton client reçoit un texto en 30&nbsp;secondes. Il reste dans TA cour.</p>
+      </div>
+      <div class="card reveal">
+        <svg class="card-icon" viewBox="0 0 48 48" fill="none" aria-hidden="true">
+          <path d="M8 12h32v28H8z" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round"/>
+          <path d="M16 8v8M32 8v8" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/>
+          <circle cx="18" cy="26" r="2" fill="currentColor"/>
+          <circle cx="26" cy="26" r="2" fill="currentColor"/>
+          <circle cx="34" cy="26" r="2" fill="currentColor"/>
+          <circle cx="18" cy="33" r="2" fill="currentColor"/>
+          <circle cx="26" cy="33" r="2" fill="currentColor"/>
+        </svg>
+        <h3>Relances de soumissions</h3>
+        <p>Chaque soumission envoyée est relancée 3&nbsp;fois sur 14&nbsp;jours. Automatiquement.</p>
+      </div>
+      <div class="card reveal">
+        <svg class="card-icon" viewBox="0 0 48 48" fill="none" aria-hidden="true">
+          <circle cx="24" cy="24" r="18" stroke="currentColor" stroke-width="2.5"/>
+          <path d="M24 14v10l6 4" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M36 36l4 4" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/>
+        </svg>
+        <h3>Ta liste de clients qui rapporte</h3>
+        <p>Rappels d'entretien à l'automne, clim au printemps. Du revenu avec du monde qui te connaît déjà.</p>
+      </div>
+    </div>
+    <p class="honest-line reveal">Pas de site web à refaire. Pas de pub à payer. Pas de logiciel à apprendre.<br>Ton numéro actuel continue de marcher pareil.</p>
+  </div>
+</section>
+
+<!-- ===== S5 — PREUVE D'ORIGINE ===== -->
+<section id="preuve">
+  <div class="container">
+    <h2 class="reveal">Bâti sur un chantier, pas dans un bureau.</h2>
+    <p class="text-block reveal">J'ai opéré ma propre compagnie de services résidentiels pendant 3&nbsp;étés — les soumissions, les rappels, les appels manqués entre deux échelles, je les ai vécus. Ce système-là, je l'ai bâti parce que J'EN avais besoin. Aujourd'hui je l'installe pour un maximum de 6&nbsp;compagnies CVC en Estrie. Quand tu m'écris, c'est moi qui réponds.</p>
+    <p class="signature reveal">— Adam</p>
+
+    <div class="testimonials-placeholder">
+      <div class="testimonial-slot">📹 Témoignage vidéo #1 — à venir</div>
+      <div class="testimonial-slot">📹 Témoignage vidéo #2 — à venir</div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== S6 — COMMENT ÇA MARCHE ===== -->
+<section id="etapes">
+  <div class="container">
+    <h2 class="reveal">Comment ça marche</h2>
+    <ol class="steps">
+      <li class="reveal">
+        <h3>L'audit (gratuit)</h3>
+        <p>J'appelle ta ligne 6&nbsp;fois sur une semaine, à des heures aléatoires. Je documente tout.</p>
+      </li>
+      <li class="reveal">
+        <h3>Les résultats</h3>
+        <p>15&nbsp;minutes ensemble : combien d'appels tombent dans le vide, pis ce que ça vaut en dollars.</p>
+      </li>
+      <li class="reveal">
+        <h3>Le système (si tu veux)</h3>
+        <p>Installé en 14&nbsp;jours. Garanti 30&nbsp;jours ou l'installation est remboursée.</p>
+      </li>
+    </ol>
+  </div>
+</section>
+
+<!-- ===== S7 — OFFRE & GARANTIE ===== -->
+<section id="offre">
+  <div class="container">
+    <div class="offre-box reveal">
+      <h2>L'offre</h2>
+      <p class="offre-prix">
+        Installation <span>997 $</span> · <span>747 $</span>/mois<br>
+        Engagement 6 mois · Maximum 6 clients
+      </p>
+      <div class="garantie">
+        <svg class="garantie-icon" viewBox="0 0 40 40" fill="none" aria-hidden="true">
+          <path d="M20 4L6 10v10c0 9.33 5.97 18.07 14 20 8.03-1.93 14-10.67 14-20V10L20 4z" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round"/>
+          <path d="M14 20l4 4 8-8" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        <p>Si le système ne rattrape pas au moins un lead manqué dans les 30&nbsp;premiers jours, je te rembourse l'installation au complet.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== S8 — FAQ ===== -->
+<section id="faq">
+  <div class="container">
+    <h2 class="reveal">Questions fréquentes</h2>
+    <div class="faq-list">
+      <details>
+        <summary>C'est-tu compliqué à utiliser?</summary>
+        <p>Non. T'as rien à faire. Le système fonctionne tout seul. Quand un appel est manqué, le texto part automatiquement. Tu reçois un résumé à la fin de la journée. C'est tout.</p>
+      </details>
+      <details>
+        <summary>Mes clients vont-tu trouver ça impersonnel?</summary>
+        <p>Le message est écrit dans TES mots, au nom de TA compagnie. Les clients pensent que c'est toi qui texte. En réalité, la plupart sont juste contents que quelqu'un leur ait répondu vite.</p>
+      </details>
+      <details>
+        <summary>Je perds-tu mon numéro actuel?</summary>
+        <p>Non. Ton numéro reste le même, tes clients voient le même numéro qu'avant. Rien ne change pour eux — sauf qu'ils reçoivent une réponse quand t'es pas disponible.</p>
+      </details>
+      <details>
+        <summary>Pourquoi juste 6 clients?</summary>
+        <p>Parce que je gère chaque compte personnellement. C'est pas un logiciel libre-service. Je configure les messages, j'ajuste les relances, je m'assure que ça fonctionne pour TA réalité. À plus de 6, la qualité baisserait.</p>
+      </details>
+    </div>
+  </div>
+</section>
+
+<!-- ===== S9 — CTA FINAL ===== -->
+<section id="cta-final" class="grain">
+  <div class="container">
+    <h2 class="reveal">Curieux de savoir combien d'appels tu manques VRAIMENT?</h2>
+    <a href="#TON-LIEN-CALENDRIER-GHL" class="cta-primary" aria-label="Réserver l'audit d'appels manqués gratuit">Obtiens ton audit d'appels manqués gratuit →</a>
+    <p class="micro-proof">Gratuit · Zéro minute de ton temps · Résultats à toi</p>
+  </div>
+</section>
+</main>
+
+<!-- ===== FOOTER ===== -->
+<footer>
+  <div class="container">
+    <p>ZAM — Zéro Appel Manqué · Sherbrooke, Estrie</p>
+    <p>info@zamestrie.com · © 2026</p>
+  </div>
+</footer>
+
+<!-- ===== BARRE FLOTTANTE MOBILE ===== -->
+<div class="sticky-cta" id="stickyCta" aria-hidden="true">
+  <a href="#TON-LIEN-CALENDRIER-GHL" class="cta-primary">Audit gratuit →</a>
+</div>
+
+<script>
+(function() {
+  'use strict';
+
+  // === CALCULATEUR ===
+  const callsSlider = document.getElementById('callsSlider');
+  const jobSlider = document.getElementById('jobSlider');
+  const callsValue = document.getElementById('callsValue');
+  const jobValue = document.getElementById('jobValue');
+  const resultMonthly = document.getElementById('resultMonthly');
+  const resultAnnual = document.getElementById('resultAnnual');
+
+  let currentMonthly = 0;
+  let animFrame = null;
+
+  function formatMoney(n) {
+    return Math.round(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ' ') + ' $';
+  }
+
+  function animateValue(el, start, end, duration) {
+    if (animFrame) cancelAnimationFrame(animFrame);
+    const startTime = performance.now();
+    function update(now) {
+      const elapsed = now - startTime;
+      const progress = Math.min(elapsed / duration, 1);
+      const eased = 1 - Math.pow(1 - progress, 3);
+      const current = start + (end - start) * eased;
+      el.textContent = formatMoney(current);
+      if (progress < 1) animFrame = requestAnimationFrame(update);
+    }
+    animFrame = requestAnimationFrame(update);
+  }
+
+  function calculate() {
+    const calls = parseInt(callsSlider.value);
+    const jobVal = parseInt(jobSlider.value);
+    const monthly = calls * 0.25 * jobVal * 4.3;
+    const annual = monthly * 12;
+
+    callsValue.textContent = calls;
+    jobValue.textContent = formatMoney(jobVal);
+
+    animateValue(resultMonthly, currentMonthly, monthly, 600);
+    resultAnnual.textContent = formatMoney(annual) + ' par année';
+    currentMonthly = monthly;
+  }
+
+  callsSlider.addEventListener('input', calculate);
+  jobSlider.addEventListener('input', calculate);
+  calculate();
+
+  // === SCROLL REVEAL ===
+  const reveals = document.querySelectorAll('.reveal');
+  const revealObserver = new IntersectionObserver(function(entries) {
+    entries.forEach(function(entry) {
+      if (entry.isIntersecting) {
+        entry.target.classList.add('visible');
+        revealObserver.unobserve(entry.target);
+      }
+    });
+  }, { threshold: 0.15, rootMargin: '0px 0px -40px 0px' });
+
+  reveals.forEach(function(el) { revealObserver.observe(el); });
+
+  // === STICKY CTA MOBILE ===
+  var stickyCta = document.getElementById('stickyCta');
+  var calcBox = document.getElementById('calcBox');
+  var stickyVisible = false;
+
+  function checkSticky() {
+    var scrollPercent = window.scrollY / (document.documentElement.scrollHeight - window.innerHeight);
+    var calcRect = calcBox.getBoundingClientRect();
+    var calcVisible = calcRect.top < window.innerHeight && calcRect.bottom > 0;
+
+    if (scrollPercent > 0.6 && !calcVisible && window.innerWidth < 640) {
+      if (!stickyVisible) {
+        stickyCta.classList.add('visible');
+        stickyCta.setAttribute('aria-hidden', 'false');
+        stickyVisible = true;
+      }
+    } else {
+      if (stickyVisible) {
+        stickyCta.classList.remove('visible');
+        stickyCta.setAttribute('aria-hidden', 'true');
+        stickyVisible = false;
+      }
+    }
+  }
+
+  var scrollTicking = false;
+  window.addEventListener('scroll', function() {
+    if (!scrollTicking) {
+      requestAnimationFrame(function() {
+        checkSticky();
+        scrollTicking = false;
+      });
+      scrollTicking = true;
+    }
+  }, { passive: true });
+
+  // === PHONE ANIMATION LOOP ===
+  var phoneScreen = document.getElementById('phoneScreen');
+  var phoneObserver = new IntersectionObserver(function(entries) {
+    entries.forEach(function(entry) {
+      if (entry.isIntersecting) {
+        phoneScreen.style.animationPlayState = 'running';
+        startPhoneLoop();
+      } else {
+        stopPhoneLoop();
+      }
+    });
+  }, { threshold: 0.3 });
+  phoneObserver.observe(phoneScreen);
+
+  var phoneInterval = null;
+  function startPhoneLoop() {
+    if (phoneInterval) return;
+    resetPhone();
+    phoneInterval = setInterval(function() {
+      resetPhone();
+    }, 8000);
+  }
+  function stopPhoneLoop() {
+    if (phoneInterval) { clearInterval(phoneInterval); phoneInterval = null; }
+  }
+  function resetPhone() {
+    phoneScreen.innerHTML = '<div class="missed-call"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 16.92v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07 19.5 19.5 0 01-6-6 19.79 19.79 0 01-3.07-8.67A2 2 0 014.11 2h3a2 2 0 012 1.72c.127.96.361 1.903.7 2.81a2 2 0 01-.45 2.11L8.09 9.91a16 16 0 006 6l1.27-1.27a2 2 0 012.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0122 16.92z"/><line x1="1" y1="1" x2="23" y2="23" stroke="#ef4444" stroke-width="2"/></svg> Appel manqué</div><div class="sms-bubble">Salut! Ici Chauffage Tremblay. On a manqué ton appel — on est probablement sur une job 🔧 Dis-nous ce dont t\'as besoin pis on te rappelle en dedans d\'une heure.</div><div class="timer-badge">⚡ Envoyé en 30 sec</div>';
+  }
+})();
+</script>
+</body>
+</html>
